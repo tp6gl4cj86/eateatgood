@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useReveal } from '../hooks/useReveal';
 import { CATEGORY_COLORS } from '../data/dayVisuals';
 import {
   ActivityCategory,
@@ -68,6 +69,10 @@ export function ItinerarySection({
   const [highlight1900, setHighlight1900] = useState(false);
   const [copiedSpot, setCopiedSpot] = useState<string | null>(null);
 
+  // Re-run scroll reveal when the day or category filter changes, so newly
+  // mounted day articles and blocks fade in instead of staying hidden.
+  useReveal(`${selectedDay}-${categoryFilter}`);
+
   const visibleDays: DayItinerary[] =
     selectedDay === 'all'
       ? DAYS_ITINERARY
@@ -108,7 +113,7 @@ export function ItinerarySection({
     <section
       id="itinerary"
       aria-labelledby="itinerary-heading"
-      className="py-8 md:py-14 overflow-x-clip"
+      className="py-8 md:py-14 overflow-x-clip anim-tab-enter"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10">
         {/* Section Header */}
@@ -195,7 +200,7 @@ export function ItinerarySection({
               <article
                 key={day.dayNumber}
                 id={`day-${day.dayNumber}`}
-                className="py-8 md:py-12"
+                className="py-8 md:py-12 reveal"
               >
                 {/* Day Header Grid (Asymmetric 4 / 8 split) */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 min-w-0">
@@ -270,7 +275,8 @@ export function ItinerarySection({
                           <div
                             key={block.id}
                             id={`block-${block.id}`}
-                            className={`scroll-mt-28 bg-white border rounded-[20px] md:rounded-[28px] transition-colors p-4 sm:p-6 md:p-7 min-w-0 ${
+                            style={{ transitionDelay: `${Math.min(blockIdx, 5) * 60}ms` }}
+                            className={`scroll-mt-28 bg-white border rounded-[20px] md:rounded-[28px] transition-colors p-4 sm:p-6 md:p-7 min-w-0 reveal ${
                               isDone ? 'border-[#D6CEBE] bg-[#FAF8F4]' : 'border-[#E5E0D8]'
                             }`}
                           >

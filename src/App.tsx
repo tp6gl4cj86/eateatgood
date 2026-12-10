@@ -41,6 +41,7 @@ import {
   TRIP_OVERVIEW,
 } from './data/itineraryData';
 import { TemperatureUnit, useKyushuWeather } from './hooks/useKyushuWeather';
+import { useReveal } from './hooks/useReveal';
 
 const STORAGE_KEY = 'faker-travel-kyushu-2027-state-v1';
 
@@ -111,6 +112,9 @@ export default function App() {
   const [jpyToTwdRate, setJpyToTwdRate] = useState<number>(0.21);
 
   const { forecast, dataSource } = useKyushuWeather();
+
+  // Scroll-reveal for `.reveal` elements; re-runs when the tab changes.
+  useReveal(activeTab);
   const [state, setState] = useState<PersistedState>(() => loadPersistedState());
 
   useEffect(() => {
@@ -441,10 +445,10 @@ export default function App() {
       <main className="flex-1 min-w-0 w-full">
         {/* TAB 1: Overview (Hero + Flight/Hotel Dossier + Ribbon + Weather + Budget) */}
         {activeTab.type === 'overview' && (
-          <section id="overview" className="py-8 md:py-14">
+          <section id="overview" className="py-8 md:py-14 anim-tab-enter">
             <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10">
               {/* Asymmetric 2-Column Editorial Hero */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch anim-hero">
                 {/* Left Column: Title, Deck & Primary Controls */}
                 <div className="lg:col-span-7 flex flex-col justify-between">
                   <div>
@@ -541,7 +545,7 @@ export default function App() {
                 </div>
 
                 {/* Right Column: Flight & Base Hotel Archival Slip */}
-                <div className="lg:col-span-5 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between">
+                <div className="lg:col-span-5 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between reveal card-lift">
                   <div>
                     <div className="flex items-center justify-between text-sm md:text-xs font-mono text-[#78716C] pb-3.5 border-b border-[#EFECE6]">
                       <span>FLIGHT &amp; BASE STAY</span>
@@ -675,7 +679,7 @@ export default function App() {
               </div>
 
               {/* Full-Width 4-Column Operational Ribbon Below Hero Split */}
-              <div className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#E5E0D8] bg-white rounded-[20px] md:rounded-[28px] overflow-hidden divide-y lg:divide-y-0 sm:divide-x divide-[#E5E0D8]">
+              <div className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#E5E0D8] bg-white rounded-[20px] md:rounded-[28px] overflow-hidden divide-y lg:divide-y-0 sm:divide-x divide-[#E5E0D8] reveal">
                 <div className="p-5 md:p-6">
                   <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C]">
                     旅遊日期
@@ -726,7 +730,7 @@ export default function App() {
               </div>
 
               {/* Other tools, collapsed so the overview stays focused on itinerary / time / transport / attractions */}
-              <details className="mt-10 md:mt-12 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] px-5 py-4 sm:px-6">
+              <details className="mt-10 md:mt-12 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] px-5 py-4 sm:px-6 reveal">
                 <summary className="cursor-pointer text-[17px] md:text-sm font-medium text-[#1C1917] list-none flex items-center justify-between gap-3 min-h-[44px]">
                   <span>其他工具：天氣、預算、美食、行李、匯率</span>
                   <span className="text-[#78716C] text-sm md:text-xs whitespace-nowrap">點開查看</span>

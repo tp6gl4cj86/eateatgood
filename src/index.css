@@ -72,6 +72,79 @@
   scroll-padding-inline: 16px;
 }
 
+/* ---------- Motion system: soft, short, and calm ---------- */
+/* Keep every animation under ~0.6s with an ease-out curve, so the page
+   feels polished on a phone without feeling slow or distracting. */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Runs once when a tab / section mounts: a gentle entrance, not a loop. */
+.anim-tab-enter {
+  animation: fade-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.anim-hero {
+  animation: fade-up 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Scroll reveal, driven by useReveal(): elements start slightly low and
+   transparent, then ease in once when they enter the viewport. */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Cards lift a touch on hover (desktop) and settle back on tap. */
+.card-lift {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(28, 25, 23, 0.08);
+}
+
+/* Collapsed "other tools" section: its content fades in when opened. */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] > *:not(summary) {
+  animation: fade-in 0.3s ease both;
+}
+
 @keyframes rail-flow {
   from {
     stroke-dashoffset: 40;
@@ -87,6 +160,23 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rail-flow-path {
+    animation: none;
+  }
+  .anim-tab-enter,
+  .anim-hero {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .card-lift,
+  .card-lift:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  details[open] > *:not(summary) {
     animation: none;
   }
 }
