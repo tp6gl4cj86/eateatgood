@@ -42,6 +42,7 @@ import {
 } from './data/itineraryData';
 import { TemperatureUnit, useKyushuWeather } from './hooks/useKyushuWeather';
 import { useReveal } from './hooks/useReveal';
+import { useSeenOnce } from './hooks/useReveal';
 
 const STORAGE_KEY = 'faker-travel-kyushu-2027-state-v1';
 
@@ -129,18 +130,41 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Overview entrance animation runs only on the first visit; coming
+  // back later renders the cards already in place instead of replaying
+  // every card animation.
+  const overviewSeen = useSeenOnce('overview');
+
   const handleOpenTab = (tab: ActiveTab) => {
+    const sameTab =
+      activeTab.type === tab.type &&
+      (tab.type !== 'day' ||
+        (activeTab.type === 'day' && activeTab.day === tab.day));
     if (tab.type === 'day') {
       setLastViewedDay(tab.day);
     }
     setActiveTab(tab);
-    scrollToTop();
+    // Tapping the tab you are already on must not scroll anywhere.
+    if (!sameTab) {
+      scrollToTop();
+    }
   };
 
   const handleJumpToDay = (day: number | 'all') => {
+    const alreadyOnDay = activeTab.type === 'day';
     setLastViewedDay(day);
     setActiveTab({ type: 'day', day });
-    scrollToTop();
+    if (alreadyOnDay) {
+      // Already viewing the itinerary: slide to the itinerary header only,
+      // not to the very top of the page.
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById('itinerary')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    } else {
+      scrollToTop();
+    }
   };
 
   const handleCopyHotelAddress = () => {
@@ -299,9 +323,9 @@ export default function App() {
   ).length;
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] text-[#1C1917] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#0B1220] text-[#EDE8DD] flex flex-col overflow-x-clip">
       {/* Strict 3-Zone Top Navigation Bar (scrolls naturally on mobile to preserve 15% sticky budget) */}
-      <header className="md:sticky md:top-0 z-40 bg-[#FBF9F5]/95 backdrop-blur-xs border-b border-[#E5E0D8]">
+      <header className="md:sticky md:top-0 z-40 bg-[#0B1220]/95 backdrop-blur-xs border-b border-white/10">
         <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10 h-14 md:h-16 flex items-center justify-between gap-4 md:gap-8">
           {/* Zone 1: Single-element Brand Wordmark */}
           <button
@@ -315,7 +339,7 @@ export default function App() {
           {/* Zone 2: 3 core section tabs: overview / rail map / daily itinerary (Desktop) */}
           <nav
             aria-label="主分頁導覽"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534E]"
+            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#C9C2B4]"
           >
             <button
               type="button"
@@ -323,8 +347,8 @@ export default function App() {
               aria-current={activeTab.type === 'overview' ? 'page' : undefined}
               className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab.type === 'overview'
-                  ? 'text-[#1E3A5F] font-semibold underline underline-offset-8 decoration-2'
-                  : 'hover:text-[#1C1917] hover:underline underline-offset-8'
+                  ? 'text-[#F7D774] font-semibold underline underline-offset-8 decoration-2'
+                  : 'hover:text-white hover:underline underline-offset-8'
               }`}
             >
               <OverviewTabIcon
@@ -339,8 +363,8 @@ export default function App() {
               aria-current={activeTab.type === 'rail-map' ? 'page' : undefined}
               className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab.type === 'rail-map'
-                  ? 'text-[#1E3A5F] font-semibold underline underline-offset-8 decoration-2'
-                  : 'hover:text-[#1C1917] hover:underline underline-offset-8'
+                  ? 'text-[#F7D774] font-semibold underline underline-offset-8 decoration-2'
+                  : 'hover:text-white hover:underline underline-offset-8'
               }`}
             >
               <RailMapTabIcon
@@ -355,8 +379,8 @@ export default function App() {
               aria-current={activeTab.type === 'day' ? 'page' : undefined}
               className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab.type === 'day'
-                  ? 'text-[#1E3A5F] font-semibold underline underline-offset-8 decoration-2'
-                  : 'hover:text-[#1C1917] hover:underline underline-offset-8'
+                  ? 'text-[#F7D774] font-semibold underline underline-offset-8 decoration-2'
+                  : 'hover:text-white hover:underline underline-offset-8'
               }`}
             >
               <ItineraryTabIcon
@@ -388,7 +412,7 @@ export default function App() {
       <div
         role="tablist"
         aria-label="每日行程置頂快速切換"
-        className="sticky top-0 md:top-16 z-30 w-full min-w-0 bg-[#F7F4EE]/95 backdrop-blur-md border-b border-[#E5E0D8]"
+        className="sticky top-0 md:top-16 z-30 w-full min-w-0 bg-[#0E1626]/95 backdrop-blur-md border-b border-white/10"
       >
         <div className="max-w-[1180px] mx-auto px-3 sm:px-6 md:px-10 h-12 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {/* Dedicated Day 0 – Day 6 Tabs */}
@@ -405,7 +429,7 @@ export default function App() {
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium rounded-2xl transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'pill-gradient text-white shadow-lg'
-                    : 'text-[#44403C] bg-white/80 hover:bg-white hover:text-[#1C1917]'
+                    : 'text-[#C9C2B4] bg-white/5 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span className="font-mono tabular-nums font-semibold">Day {day.dayNumber}</span>
@@ -445,14 +469,14 @@ export default function App() {
       <main className="flex-1 min-w-0 w-full">
         {/* TAB 1: Overview (Hero + Flight/Hotel Dossier + Ribbon + Weather + Budget) */}
         {activeTab.type === 'overview' && (
-          <section id="overview" className="py-8 md:py-14 anim-tab-enter">
+          <section id="overview" className={`py-8 md:py-14 ${overviewSeen ? "" : "anim-tab-enter"}`}>
             <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10">
               {/* Asymmetric 2-Column Editorial Hero */}
               <div className="hero-aurora relative overflow-hidden rounded-[28px] md:rounded-[36px] px-4 sm:px-6 md:px-8 py-7 md:py-10 text-white">
                 <div aria-hidden="true" className="aurora-orb aurora-orb-1" />
                 <div aria-hidden="true" className="aurora-orb aurora-orb-2" />
                 <div aria-hidden="true" className="aurora-orb aurora-orb-3" />
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch anim-hero">
+              <div className={`grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch ${overviewSeen ? "" : "anim-hero"}`}>
                 {/* Left Column: Title, Deck & Primary Controls */}
                 <div className="lg:col-span-7 flex flex-col justify-between">
                   <div>
@@ -549,7 +573,7 @@ export default function App() {
                 </div>
 
                 {/* Right Column: Flight & Base Hotel Archival Slip */}
-                <div className="lg:col-span-5 gradient-border-card rounded-[20px] md:rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between reveal card-lift">
+                <div className={`lg:col-span-5 gradient-border-card rounded-[20px] md:rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between reveal card-lift shadow-[0_20px_50px_rgba(0,0,0,0.55)] ${overviewSeen ? "is-visible" : ""}`}>
                   <div>
                     <div className="flex items-center justify-between text-sm md:text-xs font-mono text-[#78716C] pb-3.5 border-b border-[#EFECE6]">
                       <span>FLIGHT &amp; BASE STAY</span>
@@ -685,7 +709,7 @@ export default function App() {
               </div>
 
               {/* Full-Width 4-Column Operational Ribbon Below Hero Split */}
-              <div className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gradient-border-card rounded-[20px] md:rounded-[28px] overflow-hidden divide-y lg:divide-y-0 sm:divide-x divide-[#E5E0D8] reveal">
+              <div className={`mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gradient-border-card rounded-[20px] md:rounded-[28px] overflow-hidden divide-y lg:divide-y-0 sm:divide-x divide-[#E5E0D8] reveal shadow-[0_20px_50px_rgba(0,0,0,0.55)] ${overviewSeen ? "is-visible" : ""}`}>
                 <div className="p-5 md:p-6">
                   <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C]">
                     旅遊日期
@@ -736,7 +760,7 @@ export default function App() {
               </div>
 
               {/* Other tools, collapsed so the overview stays focused on itinerary / time / transport / attractions */}
-              <details className="mt-10 md:mt-12 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] px-5 py-4 sm:px-6 reveal">
+              <details className={`mt-10 md:mt-12 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] px-5 py-4 sm:px-6 reveal shadow-[0_20px_50px_rgba(0,0,0,0.55)] ${overviewSeen ? "is-visible" : ""}`}>
                 <summary className="cursor-pointer text-[17px] md:text-sm font-medium text-[#1C1917] list-none flex items-center justify-between gap-3 min-h-[44px]">
                   <span>其他工具：天氣、預算、美食、行李、匯率</span>
                   <span className="text-[#78716C] text-sm md:text-xs whitespace-nowrap">點開查看</span>
@@ -845,10 +869,10 @@ export default function App() {
       </main>
 
       {/* Quiet Editorial Footer (extra bottom padding on mobile for fixed thumb tab bar) */}
-      <footer className="border-t border-[#E5E0D8] bg-white pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
-        <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10 py-8 md:py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-[17px] md:text-xs text-[#78716C]">
+      <footer className="border-t border-white/10 bg-[#0B1220] pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
+        <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10 py-8 md:py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-[17px] md:text-xs text-[#9A9384]">
           <div>
-            <p className="font-serif text-[18px] md:text-sm font-semibold text-[#1C1917] tracking-wider">
+            <p className="font-serif text-[18px] md:text-sm font-semibold text-[#EDE8DD] tracking-wider">
               {TRIP_OVERVIEW.brand} — 2027 日本九州 6 天 5 夜自由行行程手冊
             </p>
             <p className="mt-1.5 leading-relaxed">
@@ -860,21 +884,21 @@ export default function App() {
             <a
               href={ORIGINAL_PDF_PATH}
               download="FAKER_TRAVEL_2027日本九州6天5夜自由行.pdf"
-              className="text-[#1E3A5F] hover:underline underline-offset-4 font-medium whitespace-nowrap"
+              className="text-[#F7D774] hover:underline underline-offset-4 font-medium whitespace-nowrap"
             >
               下載原始 PDF
             </a>
             <button
               type="button"
               onClick={() => setTaxiCardOpen(true)}
-              className="hover:text-[#1C1917] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
+              className="hover:text-white hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
             >
               司機溝通卡
             </button>
             <button
               type="button"
               onClick={() => handleOpenTab({ type: 'overview' })}
-              className="hover:text-[#1C1917] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
+              className="hover:text-white hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
             >
               回到總覽
             </button>
@@ -885,7 +909,7 @@ export default function App() {
       {/* Mobile-First Fixed Bottom Tab Bar (Thumb Reach Zone, Solid-Fill Active Icons) */}
       <nav
         aria-label="手機底部主導覽"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E0D8] rounded-t-[28px] shadow-[0_-4px_20px_rgba(28,25,23,0.06)] pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0E1626]/95 backdrop-blur-md border-t border-white/10 rounded-t-[28px] shadow-[0_-4px_24px_rgba(0,0,0,0.5)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-3 h-[68px] px-1.5">
           {(
@@ -919,7 +943,7 @@ export default function App() {
               onClick={onClick}
               aria-current={active ? 'page' : undefined}
               className={`flex flex-col items-center justify-center gap-0.5 rounded-2xl cursor-pointer transition-colors active:scale-[0.96] ${
-                active ? 'text-[#1E3A5F]' : 'text-[#78716C] hover:text-[#44403C]'
+                active ? 'text-[#F7D774]' : 'text-[#9A9384] hover:text-white'
               }`}
             >
               <span
@@ -936,7 +960,7 @@ export default function App() {
               </span>
               <span
                 className={`text-[11px] whitespace-nowrap leading-tight ${
-                  active ? 'font-bold text-[#1E3A5F]' : 'font-medium'
+                  active ? 'font-bold text-[#F7D774]' : 'font-medium'
                 }`}
               >
                 {label}

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
  * Scroll reveal for elements with the `.reveal` class.
@@ -32,4 +32,19 @@ export function useReveal(dep: unknown) {
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [dep]);
+}
+
+/* Animate-once gate: keys are remembered for the whole session (module
+   scope, so they survive tab switches and component remounts). The first
+   time a key is rendered, useSeenOnce returns false and the entrance
+   animation runs; every later return to that tab / day returns true, so
+   switching back does NOT re-trigger all the card animations. */
+const seenKeys = new Set<string>();
+
+export function useSeenOnce(key: string): boolean {
+  const [seen] = useState(() => seenKeys.has(key));
+  useEffect(() => {
+    seenKeys.add(key);
+  }, [key]);
+  return seen;
 }

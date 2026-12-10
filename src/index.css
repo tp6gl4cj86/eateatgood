@@ -13,8 +13,8 @@
        (48px on mobile) and the sticky header + rail on desktop. */
     scroll-padding-top: 72px;
     font-family: var(--font-sans);
-    background-color: #FBF9F5;
-    color: #1C1917;
+    background-color: #0b1220;
+    color: #ede8dd;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
@@ -96,6 +96,28 @@
   }
 }
 
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 /* Runs once when a tab / section mounts: a gentle entrance, not a loop. */
 .anim-tab-enter {
   animation: fade-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
@@ -103,6 +125,57 @@
 
 .anim-hero {
   animation: fade-up 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* One-shot slide / drift entrances. Applied only on a tab or day's first
+   visit (see useSeenOnce); later visits render the content already in
+   place instead of replaying the animation. */
+.anim-slide-in-right {
+  animation: slide-in-right 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.anim-slide-in-left {
+  animation: slide-in-left 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.anim-drift {
+  animation: fade-up 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Dark card: the default card surface on the dark background. */
+.dark-card {
+  background: #171e2e;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  color: #ede8dd;
+}
+
+/* Dark card with a gold-to-violet gradient edge. */
+.gradient-border-card-dark {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#171e2e, #171e2e) padding-box,
+    linear-gradient(135deg, #c9a227, #ff7a59, #7c6cff, #1e3a5f) border-box;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Cards stand out: deep shadow, bright edge, and a glow + lift on hover. */
+.card-prominent {
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.card-prominent:hover {
+  transform: translateY(-3px);
+  border-color: rgba(247, 215, 116, 0.45);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(124, 108, 255, 0.18);
 }
 
 /* Scroll reveal, driven by useReveal(): elements start slightly low and
@@ -311,7 +384,10 @@ details[open] > *:not(summary) {
     animation: none;
   }
   .anim-tab-enter,
-  .anim-hero {
+  .anim-hero,
+  .anim-slide-in-right,
+  .anim-slide-in-left,
+  .anim-drift {
     animation: none;
   }
   .reveal {

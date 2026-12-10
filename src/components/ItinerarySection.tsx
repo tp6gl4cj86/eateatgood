@@ -10,7 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
-import { useReveal } from '../hooks/useReveal';
+import { useSeenOnce } from '../hooks/useReveal';
 import { CATEGORY_COLORS } from '../data/dayVisuals';
 import {
   ActivityCategory,
@@ -69,9 +69,10 @@ export function ItinerarySection({
   const [highlight1900, setHighlight1900] = useState(false);
   const [copiedSpot, setCopiedSpot] = useState<string | null>(null);
 
-  // Re-run scroll reveal when the day or category filter changes, so newly
-  // mounted day articles and blocks fade in instead of staying hidden.
-  useReveal(`${selectedDay}-${categoryFilter}`);
+  // First visit to a day: the day slides in and its blocks drift up
+  // once, staggered. Coming back to that day later renders everything
+  // already in place instead of replaying all the card animations.
+  const daySeen = useSeenOnce(`day-${selectedDay}`);
 
   const visibleDays: DayItinerary[] =
     selectedDay === 'all'
@@ -119,14 +120,14 @@ export function ItinerarySection({
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 md:mb-8">
           <div className="max-w-2xl">
-            <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-[#57534E] mb-2 tabular-nums">
+            <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-[#C9C2B4] mb-2 tabular-nums">
               {currentDayObj
                 ? `DAY 0${currentDayObj.dayNumber} · ${currentDayObj.date}（${currentDayObj.weekday}）· ${currentDayObj.regionLabel}`
                 : '完整行程總表 · Day 0 – Day 6（2027/02/22 – 02/28）'}
             </p>
             <h1
               id="itinerary-heading"
-              className="font-serif text-[1.75rem] sm:text-3xl md:text-4xl font-semibold text-[#1C1917] tracking-tight headline-balance leading-snug"
+              className="font-serif text-[1.75rem] sm:text-3xl md:text-4xl font-semibold text-[#F2EEE6] tracking-tight headline-balance leading-snug"
             >
               {currentDayObj
                 ? currentDayObj.shortTitle
@@ -135,10 +136,10 @@ export function ItinerarySection({
             <div aria-hidden="true" className="mt-3 h-1 w-24 rounded-full bg-gradient-to-r from-[#C9A227] via-[#FF7A59] to-[#7C6CFF]" />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-[17px] md:text-sm text-[#57534E] tabular-nums">
+          <div className="flex flex-wrap items-center gap-3 text-[17px] md:text-sm text-[#C9C2B4] tabular-nums">
             <span>
               進度：
-              <strong className="text-[#1C1917] font-mono">
+              <strong className="text-[#F7D774] font-mono">
                 {activeCompletedCount}/{activeBlockList.length}
               </strong>{' '}
               已完成
@@ -147,7 +148,7 @@ export function ItinerarySection({
         </div>
 
         {/* Sub-Toolbar: Category Filter & 19:00 Teammate Focus Mode */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-6 border-b border-[#E5E0D8] min-w-0">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-6 border-b border-white/10 min-w-0">
           <div
             className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 w-full md:w-auto min-w-0"
             role="group"
@@ -163,7 +164,7 @@ export function ItinerarySection({
                   className={`px-4 min-h-[48px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'pill-gradient text-white border-transparent'
-                      : 'bg-white text-[#57534E] border-[#E5E0D8] hover:border-[#A8A29E] hover:text-[#1C1917]'
+                      : 'bg-[#171E2E] text-[#C9C2B4] border-white/10 hover:border-[#F7D774] hover:text-white'
                   }`}
                 >
                   {cat.label}
@@ -179,7 +180,7 @@ export function ItinerarySection({
             className={`inline-flex items-center justify-center gap-2 px-4 min-h-[48px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
               highlight1900
                 ? 'bg-[#B43E2B] text-white border-[#B43E2B]'
-                : 'bg-white text-[#1C1917] border-[#D6CEBE] hover:border-[#B43E2B]'
+                : 'bg-[#171E2E] text-[#F2EEE6] border-white/10 hover:border-[#B43E2B]'
             }`}
           >
             <Users className="w-4 h-4 md:w-3.5 md:h-3.5" />
@@ -190,7 +191,7 @@ export function ItinerarySection({
         </div>
 
         {/* Day Chapters */}
-        <div className="divide-y divide-[#E5E0D8]">
+        <div className="divide-y divide-white/10">
           {visibleDays.map((day) => {
             const filteredBlocks =
               categoryFilter === 'all'
@@ -201,30 +202,30 @@ export function ItinerarySection({
               <article
                 key={day.dayNumber}
                 id={`day-${day.dayNumber}`}
-                className="py-8 md:py-12 reveal"
+                className={`py-8 md:py-12 ${daySeen ? '' : 'anim-slide-in-left'}`}
               >
                 {/* Day Header Grid (Asymmetric 4 / 8 split) */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 min-w-0">
                   {/* Left Daily Quick-Ref Column (Weather + Logistics + Cutoff, zero title repeat) */}
                   <div className="lg:col-span-4 space-y-5 min-w-0">
                     {/* Clean Unboxed Daily Key Info */}
-                    <div className="gradient-border-card rounded-[28px] p-5">
+                    <div className="gradient-border-card-dark rounded-[28px] p-5">
                       <dl className="space-y-3.5 text-[17px] md:text-xs leading-[1.65]">
                         {day.jrPassDay && (
-                          <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-[#EFECE6]">
-                            <dt className="text-[#78716C] shrink-0">票券</dt>
-                            <dd className="text-[#1E3A5F] font-semibold font-mono tabular-nums text-right">
+                          <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-white/10">
+                            <dt className="text-[#9A9384] shrink-0">票券</dt>
+                            <dd className="text-[#F7D774] font-semibold font-mono tabular-nums text-right">
                               JR 北九州 5 日券 · Day {day.jrPassDay}
                             </dd>
                           </div>
                         )}
                         <div className="flex items-baseline justify-between gap-4">
-                          <dt className="text-[#78716C] shrink-0">住宿</dt>
-                          <dd className="text-[#1C1917] font-medium text-right">{day.stay}</dd>
+                          <dt className="text-[#9A9384] shrink-0">住宿</dt>
+                          <dd className="text-[#F2EEE6] font-medium text-right">{day.stay}</dd>
                         </div>
-                        <div className="flex items-start justify-between gap-4 pt-3 border-t border-[#EFECE6]">
-                          <dt className="text-[#78716C] shrink-0">交通</dt>
-                          <dd className="text-[#57534E] text-right leading-[1.65]">
+                        <div className="flex items-start justify-between gap-4 pt-3 border-t border-white/10">
+                          <dt className="text-[#9A9384] shrink-0">交通</dt>
+                          <dd className="text-[#C9C2B4] text-right leading-[1.65]">
                             {day.jrTicketAdvice}
                           </dd>
                         </div>
@@ -253,8 +254,8 @@ export function ItinerarySection({
                   {/* Right Timeline Column */}
                   <div className="lg:col-span-8 space-y-5 sm:space-y-6 min-w-0">
                     {filteredBlocks.length === 0 ? (
-                      <div className="bg-white border border-[#E5E0D8] rounded-[28px] p-8 text-center">
-                        <p className="text-[18px] md:text-sm text-[#57534E]">
+                      <div className="dark-card rounded-[28px] p-8 text-center">
+                        <p className="text-[18px] md:text-sm text-[#C9C2B4]">
                           Day {day.dayNumber} 沒有符合「
                           {CATEGORY_FILTERS.find((c) => c.id === categoryFilter)?.label}
                           」的時段。
@@ -262,7 +263,7 @@ export function ItinerarySection({
                         <button
                           type="button"
                           onClick={() => setCategoryFilter('all')}
-                          className="mt-3 min-h-[44px] px-4 text-[17px] md:text-sm font-medium text-[#1E3A5F] underline underline-offset-4 cursor-pointer"
+                          className="mt-3 min-h-[44px] px-4 text-[17px] md:text-sm font-medium text-[#F7D774] underline underline-offset-4 cursor-pointer"
                         >
                           顯示本日全部時段
                         </button>
@@ -277,12 +278,14 @@ export function ItinerarySection({
                             key={block.id}
                             id={`block-${block.id}`}
                             style={{ transitionDelay: `${Math.min(blockIdx, 5) * 60}ms` }}
-                            className={`scroll-mt-28 bg-white border rounded-[20px] md:rounded-[28px] transition-colors p-4 sm:p-6 md:p-7 min-w-0 reveal block-card ${
-                              isDone ? 'border-[#D6CEBE] bg-[#FAF8F4]' : 'border-[#E5E0D8]'
+                            className={`scroll-mt-28 dark-card rounded-[20px] md:rounded-[28px] p-4 sm:p-6 md:p-7 min-w-0 block-card card-prominent ${
+                              daySeen ? '' : 'anim-drift'
+                            } ${
+                              isDone ? 'border-white/20 bg-[#121A2C]' : ''
                             }`}
                           >
                             {/* Top Row: Sequence Index + Time + Unboxed Metadata + Check Button */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EFECE6]">
+                            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
                               <div className="flex flex-wrap items-center gap-2 text-[16px] md:text-xs">
                                 <span
                                   style={{ backgroundColor: isDone ? '#78716C' : catAccent }}
@@ -294,10 +297,10 @@ export function ItinerarySection({
                                   <Clock className="w-4 h-4" />
                                   {block.timeRange}
                                 </span>
-                                <span aria-hidden="true" className="text-[#CBC3B6]">
+                                <span aria-hidden="true" className="text-white/25">
                                   ·
                                 </span>
-                                <span className="text-[#78716C]">
+                                <span className="text-[#9A9384]">
                                   {block.categories.map((c) => CATEGORY_LABELS[c]).join(' / ')}
                                 </span>
                               </div>
@@ -309,7 +312,7 @@ export function ItinerarySection({
                                 className={`inline-flex items-center gap-1.5 px-4 min-h-[44px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                                   isDone
                                     ? 'pill-gradient text-white border-transparent'
-                                    : 'bg-white text-[#57534E] border-[#E5E0D8] hover:border-[#1E3A5F] hover:text-[#1E3A5F]'
+                                    : 'bg-white/5 text-[#C9C2B4] border-white/10 hover:border-[#F7D774] hover:text-white'
                                 }`}
                               >
                                 <Check className="w-4 h-4 md:w-3.5 md:h-3.5" />
@@ -320,13 +323,13 @@ export function ItinerarySection({
                             {/* Title & Scannable Time-Anchored Steps */}
                             <h3
                               className={`font-serif text-[1.4rem] sm:text-xl font-semibold mt-4 leading-snug ${
-                                isDone ? 'text-[#78716C] line-through' : 'text-[#1C1917]'
+                                isDone ? 'text-[#78716C] line-through' : 'text-[#F2EEE6]'
                               }`}
                             >
                               {block.title}
                             </h3>
 
-                            <ul className="mt-4 space-y-3 text-[17px] md:text-[15px] text-[#292524] leading-[1.85]">
+                            <ul className="mt-4 space-y-3 text-[17px] md:text-[15px] text-[#E6E0D2] leading-[1.85]">
                               {block.description.split('\n').map((rawLine, lineIdx) => {
                                 const { time, text } = parseScheduleLine(rawLine.trim());
                                 return (
@@ -361,7 +364,7 @@ export function ItinerarySection({
                                 className={`mt-4 px-5 py-3.5 border rounded-[28px] text-[17px] md:text-xs leading-[1.7] tabular-nums ${
                                   highlight1900
                                     ? 'bg-[#FDF4F2] border-[#B43E2B] text-[#7F1D1D]'
-                                    : 'bg-[#FAF7F2] border-[#E5E0D8] text-[#57534E]'
+                                    : 'bg-white/5 border-white/10 text-[#C9C2B4]'
                                 }`}
                               >
                                 <span className="font-semibold text-[#B43E2B] mr-1.5">
@@ -373,7 +376,7 @@ export function ItinerarySection({
 
                             {/* Key Stops List with Google Maps Shortcut & One-Click Copy */}
                             {block.spots.length > 0 && (
-                              <div className="mt-5 pt-4 border-t border-[#EFECE6]">
+                              <div className="mt-5 pt-4 border-t border-white/10">
                                 <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C] mb-3">
                                   地點導航
                                 </p>
@@ -387,13 +390,13 @@ export function ItinerarySection({
                                     return (
                                       <div
                                         key={`${block.id}-${spot.name}`}
-                                        className="px-4 py-3.5 border border-[#EFECE6] bg-[#FBF9F5] rounded-[20px] md:rounded-[28px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
+                                        className="px-4 py-3.5 border border-white/10 bg-white/5 rounded-[20px] md:rounded-[28px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
                                       >
                                         <div className="min-w-0 flex-1">
-                                          <p className="text-[18px] md:text-xs font-semibold text-[#1C1917] leading-snug sm:truncate">
+                                          <p className="text-[18px] md:text-xs font-semibold text-[#F2EEE6] leading-snug sm:truncate">
                                             {spot.name}
                                           </p>
-                                          <p className="text-[15px] md:text-[11px] text-[#78716C] mt-1 leading-snug sm:truncate">
+                                          <p className="text-[15px] md:text-[11px] text-[#9A9384] mt-1 leading-snug sm:truncate">
                                             {spot.jpName}
                                             {spot.note ? ` · ${spot.note}` : ''}
                                           </p>
@@ -405,7 +408,7 @@ export function ItinerarySection({
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-label={`在 Google Maps 開啟 ${spot.name}`}
-                                            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium text-[#1E3A5F] bg-white border border-[#D6CEBE] hover:border-[#1E3A5F] rounded-2xl transition-colors whitespace-nowrap"
+                                            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium text-[#F7D774] bg-white/10 border border-white/20 hover:border-[#F7D774] rounded-2xl transition-colors whitespace-nowrap"
                                           >
                                             <MapPin className="w-4 h-4 md:w-3.5 md:h-3.5" />
                                             <span>地圖</span>
@@ -416,12 +419,12 @@ export function ItinerarySection({
                                             type="button"
                                             onClick={() => handleCopySpot(copyText)}
                                             aria-label={`複製 ${spot.name} 名稱`}
-                                            className="inline-flex items-center justify-center gap-1 px-3 min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] text-[15px] md:text-xs font-mono text-[#57534E] hover:text-[#1C1917] bg-white border border-[#EFECE6] hover:border-[#CBC3B6] rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
+                                            className="inline-flex items-center justify-center gap-1 px-3 min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] text-[15px] md:text-xs font-mono text-[#C9C2B4] hover:text-white bg-white/10 border border-white/10 hover:border-white/30 rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
                                           >
                                             {isCopied ? (
                                               <>
-                                                <Check className="w-4 h-4 md:w-3.5 md:h-3.5 text-[#1E3A5F]" />
-                                                <span className="text-[#1E3A5F]">已複製</span>
+                                                <Check className="w-4 h-4 md:w-3.5 md:h-3.5 text-[#F7D774]" />
+                                                <span className="text-[#F7D774]">已複製</span>
                                               </>
                                             ) : (
                                               <Copy className="w-4 h-4 md:w-3.5 md:h-3.5" />
@@ -447,12 +450,12 @@ export function ItinerarySection({
 
         {/* Previous / Next Day Quick Navigation for Single-Day Tab */}
         {currentDayObj && (
-          <div className="pt-6 border-t border-[#E5E0D8] grid grid-cols-2 gap-3 sm:flex sm:items-center sm:justify-between sm:gap-4 w-full min-w-0">
+          <div className="pt-6 border-t border-white/10 grid grid-cols-2 gap-3 sm:flex sm:items-center sm:justify-between sm:gap-4 w-full min-w-0">
             {prevDayObj ? (
               <button
                 type="button"
                 onClick={() => onSelectDay(prevDayObj.dayNumber)}
-                className="w-full sm:w-auto min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-4 min-h-[52px] bg-white border border-[#E5E0D8] hover:border-[#1E3A5F] text-[17px] md:text-sm font-medium text-[#1C1917] hover:text-[#1E3A5F] rounded-[28px] active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full sm:w-auto min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-4 min-h-[52px] bg-[#171E2E] border border-white/10 hover:border-[#F7D774] text-[17px] md:text-sm font-medium text-[#F2EEE6] hover:text-[#F7D774] rounded-[28px] active:scale-[0.98] transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
                 <span className="truncate">
@@ -477,7 +480,7 @@ export function ItinerarySection({
                 onClick={() => onSelectDay(nextDayObj.dayNumber)}
                 className={`${
                   !prevDayObj ? 'col-span-2 sm:col-span-1' : ''
-                } w-full sm:w-auto min-w-0 inline-flex items-center justify-center sm:justify-end gap-1.5 px-4 min-h-[52px] bg-[#1E3A5F] text-white text-[17px] md:text-sm font-medium rounded-[28px] hover:bg-[#162C49] active:scale-[0.98] transition-all cursor-pointer`}
+                } w-full sm:w-auto min-w-0 inline-flex items-center justify-center sm:justify-end gap-1.5 px-4 min-h-[52px] pill-gradient text-white text-[17px] md:text-sm font-medium rounded-[28px] active:scale-[0.98] transition-all cursor-pointer`}
               >
                 <span className="truncate">
                   <span className="sm:hidden font-mono tabular-nums">
@@ -496,7 +499,7 @@ export function ItinerarySection({
               <button
                 type="button"
                 onClick={() => onSelectDay('all')}
-                className="w-full sm:w-auto min-w-0 inline-flex items-center justify-center sm:justify-end gap-1.5 px-4 min-h-[52px] bg-white border border-[#E5E0D8] hover:border-[#1E3A5F] text-[17px] md:text-sm font-medium text-[#1C1917] hover:text-[#1E3A5F] rounded-[28px] active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full sm:w-auto min-w-0 inline-flex items-center justify-center sm:justify-end gap-1.5 px-4 min-h-[52px] bg-[#171E2E] border border-white/10 hover:border-[#F7D774] text-[17px] md:text-sm font-medium text-[#F2EEE6] hover:text-[#F7D774] rounded-[28px] active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span className="truncate">完整總表</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
