@@ -11,9 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
-  CurrencyTabIcon,
   ItineraryTabIcon,
-  LogisticsTabIcon,
   OverviewTabIcon,
   RailMapTabIcon,
 } from './components/TabNavIcons';
@@ -310,7 +308,7 @@ export default function App() {
             {TRIP_OVERVIEW.brand}
           </button>
 
-          {/* Zone 2: 5 Clean Single-Line Section Tabs with Outline-to-Fill Active Icons (Desktop) */}
+          {/* Zone 2: 3 core section tabs: overview / rail map / daily itinerary (Desktop) */}
           <nav
             aria-label="主分頁導覽"
             className="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534E]"
@@ -363,39 +361,7 @@ export default function App() {
               />
               <span>每日行程</span>
             </button>
-            <button
-              type="button"
-              onClick={() => handleOpenTab({ type: 'logistics' })}
-              aria-current={activeTab.type === 'logistics' ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab.type === 'logistics'
-                  ? 'text-[#1E3A5F] font-semibold underline underline-offset-8 decoration-2'
-                  : 'hover:text-[#1C1917] hover:underline underline-offset-8'
-              }`}
-            >
-              <LogisticsTabIcon
-                filled={activeTab.type === 'logistics'}
-                className="w-[17px] h-[17px] shrink-0"
-              />
-              <span>攻略行李</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenTab({ type: 'currency' })}
-              aria-current={activeTab.type === 'currency' ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab.type === 'currency'
-                  ? 'text-[#1E3A5F] font-semibold underline underline-offset-8 decoration-2'
-                  : 'hover:text-[#1C1917] hover:underline underline-offset-8'
-              }`}
-            >
-              <CurrencyTabIcon
-                filled={activeTab.type === 'currency'}
-                className="w-[17px] h-[17px] shrink-0"
-              />
-              <span>幣值轉換</span>
-            </button>
-          </nav>
+                                  </nav>
 
           {/* Zone 3: 1 Primary Action (Taxi Show Card) */}
           <div className="flex items-center shrink-0">
@@ -495,7 +461,7 @@ export default function App() {
                     </p>
 
                     {/* 4-Member Travel Crew Roster */}
-                    <div className="mt-6 pt-5 border-t border-[#E5E0D8]">
+                    <div className="mt-6 pt-5 border-t border-[#E5E0D8] hidden md:block">
                       <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-[#78716C] mb-3">
                         TRAVEL CREW · 同行成員（{TRIP_OVERVIEW.members.length} 人）
                       </p>
@@ -537,7 +503,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleOpenTab({ type: 'logistics' })}
-                        className="inline-flex items-center justify-center gap-2 px-5 min-h-[52px] bg-white text-[#1C1917] text-[17px] md:text-sm font-medium border border-[#D6CEBE] hover:border-[#1E3A5F] hover:text-[#1E3A5F] rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+                        className="hidden sm:inline-flex items-center justify-center gap-2 px-5 min-h-[52px] bg-white text-[#1C1917] text-[17px] md:text-sm font-medium border border-[#D6CEBE] hover:border-[#1E3A5F] hover:text-[#1E3A5F] rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
                       >
                         <Luggage className="w-4 h-4" />
                         <span>
@@ -548,7 +514,7 @@ export default function App() {
                   </div>
 
                   {/* Quick Tab Links */}
-                  <div className="mt-7 pt-5 border-t border-[#E5E0D8] flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[17px] md:text-xs text-[#57534E]">
+                  <div className="mt-7 pt-5 border-t border-[#E5E0D8] hidden md:flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[17px] md:text-xs text-[#57534E]">
                     <span className="font-mono text-sm md:text-xs text-[#78716C]">快速入口：</span>
                     <button
                       type="button"
@@ -759,6 +725,28 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Other tools, collapsed so the overview stays focused on itinerary / time / transport / attractions */}
+              <details className="mt-10 md:mt-12 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] px-5 py-4 sm:px-6">
+                <summary className="cursor-pointer text-[17px] md:text-sm font-medium text-[#1C1917] list-none flex items-center justify-between gap-3 min-h-[44px]">
+                  <span>其他工具：天氣、預算、美食、行李、匯率</span>
+                  <span className="text-[#78716C] text-sm md:text-xs whitespace-nowrap">點開查看</span>
+                </summary>
+                <div className="pt-2 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenTab({ type: 'logistics' })}
+                    className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] bg-white text-[#1C1917] text-[16px] md:text-sm font-medium border border-[#D6CEBE] rounded-2xl cursor-pointer"
+                  >
+                    行李清單與 JR 指定席
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenTab({ type: 'currency' })}
+                    className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] bg-white text-[#1C1917] text-[16px] md:text-sm font-medium border border-[#D6CEBE] rounded-2xl cursor-pointer"
+                  >
+                    日圓台幣幣值轉換
+                  </button>
+                </div>
               {/* 7-Day Editorial Photo Filmstrip Quick-Jump */}
               <div className="mt-10 md:mt-12">
                 <TripOverviewVisualStrip
@@ -789,6 +777,7 @@ export default function App() {
                 jpyToTwdRate={jpyToTwdRate}
                 onJumpToDay={handleJumpToDay}
               />
+              </details>
             </div>
           </section>
         )}
@@ -888,7 +877,7 @@ export default function App() {
         aria-label="手機底部主導覽"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E0D8] rounded-t-[28px] shadow-[0_-4px_20px_rgba(28,25,23,0.06)] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 h-[68px] px-1.5">
+        <div className="grid grid-cols-3 h-[68px] px-1.5">
           {(
             [
               {
@@ -912,21 +901,7 @@ export default function App() {
                 onClick: () => handleOpenTab({ type: 'rail-map' }),
                 Icon: RailMapTabIcon,
               },
-              {
-                key: 'logistics',
-                label: '行李攻略',
-                active: activeTab.type === 'logistics',
-                onClick: () => handleOpenTab({ type: 'logistics' }),
-                Icon: LogisticsTabIcon,
-              },
-              {
-                key: 'currency',
-                label: '匯率',
-                active: activeTab.type === 'currency',
-                onClick: () => handleOpenTab({ type: 'currency' }),
-                Icon: CurrencyTabIcon,
-              },
-            ] as const
+                                        ] as const
           ).map(({ key, label, active, onClick, Icon }) => (
             <button
               key={key}

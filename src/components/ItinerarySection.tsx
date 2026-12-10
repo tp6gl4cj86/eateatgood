@@ -4,7 +4,6 @@ import {
   Check,
   Clock,
   Copy,
-  Droplets,
   ExternalLink,
   MapPin,
   TrainFront,
@@ -20,11 +19,7 @@ import {
 import {
   DailyForecastItem,
   TemperatureUnit,
-  formatTemperature,
 } from '../hooks/useKyushuWeather';
-import { DayVisualDashboard } from './DayVisualDashboard';
-import { WeatherGlyph } from './HeroWeatherWidget';
-import { TripOverviewVisualStrip } from './TripOverviewVisualStrip';
 
 interface ItinerarySectionProps {
   selectedDay: number | 'all';
@@ -68,9 +63,6 @@ export function ItinerarySection({
   onSelectDay,
   completedBlocks,
   onToggleBlock,
-  forecast,
-  unit,
-  onChangeUnit,
 }: ItinerarySectionProps) {
   const [categoryFilter, setCategoryFilter] = useState<ActivityCategory | 'all'>('all');
   const [highlight1900, setHighlight1900] = useState(false);
@@ -191,16 +183,6 @@ export function ItinerarySection({
           </button>
         </div>
 
-        {/* All-Days Visual Filmstrip & 7-Day Steps/Transit Comparison Chart */}
-        {selectedDay === 'all' && (
-          <div className="pt-7">
-            <TripOverviewVisualStrip
-              onSelectDay={(dayNumber) => onSelectDay(dayNumber)}
-              showComparisonChart
-            />
-          </div>
-        )}
-
         {/* Day Chapters */}
         <div className="divide-y divide-[#E5E0D8]">
           {visibleDays.map((day) => {
@@ -208,8 +190,6 @@ export function ItinerarySection({
               categoryFilter === 'all'
                 ? day.blocks
                 : day.blocks.filter((b) => b.categories.includes(categoryFilter));
-            const dayWeather = forecast.find((w) => w.dayNumber === day.dayNumber);
-            const dayCompletedCount = day.blocks.filter((b) => completedBlocks[b.id]).length;
 
             return (
               <article
@@ -217,87 +197,10 @@ export function ItinerarySection({
                 id={`day-${day.dayNumber}`}
                 className="py-8 md:py-12"
               >
-                {/* Rich Visual Dashboard: Bespoke Day Photo, Timeline Gantt, Temp Curve, Pace & Route Diagram */}
-                <DayVisualDashboard
-                  day={day}
-                  completedCount={dayCompletedCount}
-                  totalBlocks={day.blocks.length}
-                  dayWeather={dayWeather}
-                  unit={unit}
-                  highlight1900={highlight1900}
-                  onJumpToBlock={handleJumpToBlock}
-                />
-
                 {/* Day Header Grid (Asymmetric 4 / 8 split) */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 min-w-0">
                   {/* Left Daily Quick-Ref Column (Weather + Logistics + Cutoff, zero title repeat) */}
                   <div className="lg:col-span-4 space-y-5 min-w-0">
-                    {/* Daily Weather Forecast Card */}
-                    {dayWeather && (
-                      <div className="bg-white border border-[#E5E0D8] rounded-[28px] p-5 space-y-3.5">
-                        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EFECE6]">
-                          <div className="flex items-center gap-2 text-[15px] md:text-xs font-mono text-[#1E3A5F] font-semibold">
-                            <WeatherGlyph icon={dayWeather.icon} className="w-4 h-4 shrink-0" />
-                            <span>天氣 · {dayWeather.city}</span>
-                          </div>
-
-                          <div
-                            role="group"
-                            aria-label="溫度單位切換"
-                            className="inline-flex items-center p-0.5 bg-[#F3EFE8] rounded-xl shrink-0"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => onChangeUnit('C')}
-                              aria-pressed={unit === 'C'}
-                              className={`px-2.5 py-1 text-sm md:text-xs font-mono font-medium rounded-lg transition-colors cursor-pointer ${
-                                unit === 'C'
-                                  ? 'bg-white text-[#1E3A5F] shadow-xs'
-                                  : 'text-[#78716C] hover:text-[#1C1917]'
-                              }`}
-                            >
-                              °C
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onChangeUnit('F')}
-                              aria-pressed={unit === 'F'}
-                              className={`px-2.5 py-1 text-sm md:text-xs font-mono font-medium rounded-lg transition-colors cursor-pointer ${
-                                unit === 'F'
-                                  ? 'bg-white text-[#1E3A5F] shadow-xs'
-                                  : 'text-[#78716C] hover:text-[#1C1917]'
-                              }`}
-                            >
-                              °F
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex items-baseline justify-between gap-3 tabular-nums">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono text-2xl font-semibold text-[#1C1917]">
-                              {formatTemperature(dayWeather.highC, unit)}
-                            </span>
-                            <span className="font-mono text-[17px] md:text-sm text-[#78716C]">
-                              / {formatTemperature(dayWeather.lowC, unit)}
-                            </span>
-                            <span className="text-[17px] md:text-xs font-medium text-[#44403C] ml-1">
-                              {dayWeather.condition}
-                            </span>
-                          </div>
-
-                          <span className="inline-flex items-center gap-1 text-[16px] md:text-xs font-mono text-[#57534E] shrink-0">
-                            <Droplets className="w-4 h-4 text-[#1E3A5F]" />
-                            {dayWeather.rainChance}%
-                          </span>
-                        </div>
-
-                        <p className="text-[17px] md:text-xs text-[#57534E] leading-[1.7] pt-2.5 border-t border-[#F3EFE8]">
-                          {dayWeather.layeringTip}
-                        </p>
-                      </div>
-                    )}
-
                     {/* Clean Unboxed Daily Key Info */}
                     <div className="bg-white border border-[#E5E0D8] rounded-[28px] p-5">
                       <dl className="space-y-3.5 text-[17px] md:text-xs leading-[1.65]">
