@@ -56,7 +56,7 @@ export function HeroWeatherWidget({
   return (
     <div
       aria-label="福岡・九州 2027 年 2 月下旬氣象預估"
-      className="mt-7 bg-white border border-[#E5E0D8] rounded-[28px] overflow-hidden"
+      className="mt-10 md:mt-8 bg-white border border-[#E5E0D8] rounded-[28px] overflow-hidden"
     >
       {/* Compact Header Row */}
       <div className="px-5 md:px-6 py-4 border-b border-[#EFECE6] flex flex-wrap items-center justify-between gap-3">

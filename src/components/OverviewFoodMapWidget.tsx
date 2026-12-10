@@ -141,7 +141,7 @@ export function OverviewFoodMapWidget({
     <section
       id="food-map"
       aria-labelledby="food-map-heading"
-      className="mt-7 bg-white border border-[#E5E0D8] rounded-[28px] overflow-hidden"
+      className="mt-10 md:mt-8 bg-white border border-[#E5E0D8] rounded-[28px] overflow-hidden"
     >
       {/* Header Bar */}
       <div className="px-5 sm:px-6 md:px-8 py-5 sm:py-6 border-b border-[#EFECE6] flex flex-col lg:flex-row lg:items-end justify-between gap-4">

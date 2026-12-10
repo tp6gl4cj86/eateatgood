@@ -9,17 +9,41 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Mobile-first: keep anchored sections clear of the sticky day rail
+       (48px on mobile) and the sticky header + rail on desktop. */
+    scroll-padding-top: 72px;
     font-family: var(--font-sans);
     background-color: #FBF9F5;
     color: #1C1917;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 128px;
+    }
   }
 
   @media (max-width: 767px) {
     body {
       font-size: 17px;
-      line-height: 1.75;
+      /* Slightly looser than before (1.75) so long itinerary lines
+         are easier to scan on a phone. */
+      line-height: 1.8;
     }
+
+    /* Give anchored day blocks a little more clearance on phones. */
+    section {
+      scroll-margin-top: 64px;
+    }
+  }
+
+  /* Clear, visible keyboard / switch-control focus on touch + desktop. */
+  :focus-visible {
+    outline: 2px solid #1E3A5F;
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -43,6 +67,9 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+  /* Keep a little breathing room at the end of horizontal rails
+     so the last chip is never flush against the screen edge. */
+  scroll-padding-inline: 16px;
 }
 
 @keyframes rail-flow {

@@ -116,7 +116,7 @@ export function ItinerarySection({
     <section
       id="itinerary"
       aria-labelledby="itinerary-heading"
-      className="py-7 md:py-14 overflow-x-clip"
+      className="py-8 md:py-14 overflow-x-clip"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10">
         {/* Section Header */}
@@ -162,7 +162,7 @@ export function ItinerarySection({
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryFilter(cat.id)}
-                  className={`px-4 min-h-[46px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-4 min-h-[48px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-[#1C1917] text-white border-[#1C1917]'
                       : 'bg-white text-[#57534E] border-[#E5E0D8] hover:border-[#A8A29E] hover:text-[#1C1917]'
@@ -367,7 +367,7 @@ export function ItinerarySection({
                           <div
                             key={block.id}
                             id={`block-${block.id}`}
-                            className={`scroll-mt-24 bg-white border rounded-[28px] transition-colors p-5 sm:p-6 md:p-7 min-w-0 ${
+                            className={`scroll-mt-28 bg-white border rounded-[20px] md:rounded-[28px] transition-colors p-4 sm:p-6 md:p-7 min-w-0 ${
                               isDone ? 'border-[#D6CEBE] bg-[#FAF8F4]' : 'border-[#E5E0D8]'
                             }`}
                           >
@@ -416,7 +416,7 @@ export function ItinerarySection({
                               {block.title}
                             </h3>
 
-                            <ul className="mt-3.5 space-y-2.5 text-[18px] md:text-[15px] text-[#292524] leading-[1.7]">
+                            <ul className="mt-4 space-y-3 text-[17px] md:text-[15px] text-[#292524] leading-[1.85]">
                               {block.description.split('\n').map((rawLine, lineIdx) => {
                                 const { time, text } = parseScheduleLine(rawLine.trim());
                                 return (
@@ -425,7 +425,7 @@ export function ItinerarySection({
                                     className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3"
                                   >
                                     {time && (
-                                      <span className="font-mono text-[15px] md:text-xs font-semibold text-[#1E3A5F] tabular-nums shrink-0 sm:min-w-[96px]">
+                                      <span className="inline-flex font-mono text-[15px] md:text-xs font-semibold text-[#1E3A5F] tabular-nums shrink-0 sm:min-w-[96px] bg-[#F3EFE8] px-2 py-0.5 rounded-lg sm:bg-transparent sm:px-0 sm:py-0 sm:rounded-none">
                                         {time}
                                       </span>
                                     )}
@@ -477,7 +477,7 @@ export function ItinerarySection({
                                     return (
                                       <div
                                         key={`${block.id}-${spot.name}`}
-                                        className="px-4 py-4 border border-[#EFECE6] bg-[#FBF9F5] rounded-[28px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
+                                        className="px-4 py-3.5 border border-[#EFECE6] bg-[#FBF9F5] rounded-[20px] md:rounded-[28px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
                                       >
                                         <div className="min-w-0 flex-1">
                                           <p className="text-[18px] md:text-xs font-semibold text-[#1C1917] leading-snug sm:truncate">
@@ -495,7 +495,7 @@ export function ItinerarySection({
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-label={`在 Google Maps 開啟 ${spot.name}`}
-                                            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] md:min-h-[36px] text-[15px] md:text-xs font-medium text-[#1E3A5F] bg-white border border-[#D6CEBE] hover:border-[#1E3A5F] rounded-2xl transition-colors whitespace-nowrap"
+                                            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium text-[#1E3A5F] bg-white border border-[#D6CEBE] hover:border-[#1E3A5F] rounded-2xl transition-colors whitespace-nowrap"
                                           >
                                             <MapPin className="w-4 h-4 md:w-3.5 md:h-3.5" />
                                             <span>地圖</span>
@@ -506,7 +506,7 @@ export function ItinerarySection({
                                             type="button"
                                             onClick={() => handleCopySpot(copyText)}
                                             aria-label={`複製 ${spot.name} 名稱`}
-                                            className="inline-flex items-center justify-center gap-1 px-3 min-h-[42px] min-w-[42px] md:min-h-[36px] md:min-w-[36px] text-[15px] md:text-xs font-mono text-[#57534E] hover:text-[#1C1917] bg-white border border-[#EFECE6] hover:border-[#CBC3B6] rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
+                                            className="inline-flex items-center justify-center gap-1 px-3 min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] text-[15px] md:text-xs font-mono text-[#57534E] hover:text-[#1C1917] bg-white border border-[#EFECE6] hover:border-[#CBC3B6] rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
                                           >
                                             {isCopied ? (
                                               <>

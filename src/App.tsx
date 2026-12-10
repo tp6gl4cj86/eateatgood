@@ -420,7 +420,7 @@ export default function App() {
         aria-label="每日行程置頂快速切換"
         className="sticky top-0 md:top-16 z-30 w-full min-w-0 bg-[#F7F4EE]/95 backdrop-blur-md border-b border-[#E5E0D8]"
       >
-        <div className="max-w-[1180px] mx-auto px-3 sm:px-6 md:px-10 h-13 md:h-12 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="max-w-[1180px] mx-auto px-3 sm:px-6 md:px-10 h-12 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {/* Dedicated Day 0 – Day 6 Tabs */}
           {DAYS_ITINERARY.map((day) => {
             const isActive = currentDayValue === day.dayNumber;
@@ -432,7 +432,7 @@ export default function App() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleJumpToDay(day.dayNumber)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] md:min-h-[36px] text-[15px] md:text-xs font-medium rounded-2xl transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium rounded-2xl transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'bg-[#1E3A5F] text-white shadow-xs'
                     : 'text-[#44403C] bg-white/80 hover:bg-white hover:text-[#1C1917]'
@@ -460,7 +460,7 @@ export default function App() {
             role="tab"
             aria-selected={currentDayValue === 'all'}
             onClick={() => handleJumpToDay('all')}
-            className={`px-3.5 py-1.5 min-h-[40px] md:min-h-[36px] text-[15px] md:text-xs font-medium rounded-2xl transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-1.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium rounded-2xl transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
               currentDayValue === 'all'
                 ? 'bg-[#1E3A5F] text-white shadow-xs'
                 : 'text-[#44403C] bg-white/80 hover:bg-white hover:text-[#1C1917]'
@@ -475,7 +475,7 @@ export default function App() {
       <main className="flex-1 min-w-0 w-full">
         {/* TAB 1: Overview (Hero + Flight/Hotel Dossier + Ribbon + Weather + Budget) */}
         {activeTab.type === 'overview' && (
-          <section id="overview" className="py-7 md:py-14">
+          <section id="overview" className="py-8 md:py-14">
             <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10">
               {/* Asymmetric 2-Column Editorial Hero */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
@@ -486,11 +486,11 @@ export default function App() {
                       {TRIP_OVERVIEW.edition} · 2027 九州鐵道自由行
                     </p>
 
-                    <h1 className="font-serif text-[clamp(2.1rem,6.5vw,3.75rem)] font-semibold text-[#1C1917] leading-[1.16] tracking-tight headline-balance">
+                    <h1 className="font-serif text-[clamp(2rem,6.5vw,3.75rem)] font-semibold text-[#1C1917] leading-[1.22] md:leading-[1.16] tracking-tight headline-balance">
                       {TRIP_OVERVIEW.title}
                     </h1>
 
-                    <p className="mt-4 md:mt-5 text-[18px] md:text-[16px] text-[#44403C] leading-[1.8] max-w-[54ch]">
+                    <p className="mt-4 md:mt-5 text-[17px] md:text-[16px] text-[#44403C] leading-[1.9] max-w-[54ch]">
                       以博多為圓心連住五晚，持 JR 北九州 5 日券放射暢遊門司港、小倉、由布院與熊本。
                     </p>
 
@@ -575,7 +575,7 @@ export default function App() {
                 </div>
 
                 {/* Right Column: Flight & Base Hotel Archival Slip */}
-                <div className="lg:col-span-5 bg-white border border-[#E5E0D8] rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between">
+                <div className="lg:col-span-5 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between text-sm md:text-xs font-mono text-[#78716C] pb-3.5 border-b border-[#EFECE6]">
                       <span>FLIGHT &amp; BASE STAY</span>
@@ -709,7 +709,7 @@ export default function App() {
               </div>
 
               {/* Full-Width 4-Column Operational Ribbon Below Hero Split */}
-              <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#E5E0D8] bg-white rounded-[28px] overflow-hidden divide-y lg:divide-y-0 sm:divide-x divide-[#E5E0D8]">
+              <div className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#E5E0D8] bg-white rounded-[20px] md:rounded-[28px] overflow-hidden divide-y lg:divide-y-0 sm:divide-x divide-[#E5E0D8]">
                 <div className="p-5 md:p-6">
                   <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C]">
                     旅遊日期
@@ -760,7 +760,7 @@ export default function App() {
               </div>
 
               {/* 7-Day Editorial Photo Filmstrip Quick-Jump */}
-              <div className="mt-7">
+              <div className="mt-10 md:mt-12">
                 <TripOverviewVisualStrip
                   onSelectDay={(dayNumber) => handleJumpToDay(dayNumber)}
                   showComparisonChart={false}
@@ -846,7 +846,7 @@ export default function App() {
       </main>
 
       {/* Quiet Editorial Footer (extra bottom padding on mobile for fixed thumb tab bar) */}
-      <footer className="border-t border-[#E5E0D8] bg-white pb-24 md:pb-0">
+      <footer className="border-t border-[#E5E0D8] bg-white pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
         <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10 py-8 md:py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-[17px] md:text-xs text-[#78716C]">
           <div>
             <p className="font-serif text-[18px] md:text-sm font-semibold text-[#1C1917] tracking-wider">

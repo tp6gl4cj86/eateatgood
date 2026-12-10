@@ -124,7 +124,7 @@ export function OverviewBudgetWidget({
   return (
     <div
       aria-labelledby="budget-widget-heading"
-      className="mt-7 bg-white border border-[#E5E0D8] rounded-[28px] overflow-hidden"
+      className="mt-10 md:mt-8 bg-white border border-[#E5E0D8] rounded-[28px] overflow-hidden"
     >
       {/* Header Bar */}
       <div className="px-5 sm:px-6 md:px-8 py-5 border-b border-[#EFECE6] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
