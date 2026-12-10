@@ -145,6 +145,149 @@ details[open] > *:not(summary) {
   animation: fade-in 0.3s ease both;
 }
 
+
+/* ---------- Glamour system: midnight aurora + gold ---------- */
+/* A dark, glowing hero panel with slowly drifting aurora light, gold
+   gradient text, and gradient-edged cards. All motion is slow and
+   ambient; prefers-reduced-motion turns it off (see bottom). */
+
+@keyframes aurora-shift {
+  from { background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%; }
+  to { background-position: 30% 20%, 80% 100%, 60% 40%, 100% 100%; }
+}
+
+@keyframes float-slow {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(24px, -18px, 0) scale(1.12); }
+}
+
+@keyframes shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+.hero-aurora {
+  position: relative;
+  background:
+    radial-gradient(600px 320px at 85% -10%, rgba(255, 122, 89, 0.45), transparent 60%),
+    radial-gradient(520px 340px at 8% 115%, rgba(124, 108, 255, 0.55), transparent 60%),
+    radial-gradient(420px 220px at 50% 0%, rgba(247, 215, 116, 0.35), transparent 55%),
+    linear-gradient(135deg, #0b1d3a 0%, #16265e 45%, #3b1d5e 100%);
+  background-size: 200% 200%;
+  animation: aurora-shift 18s ease-in-out infinite alternate;
+  isolation: isolate;
+}
+
+.hero-aurora > * {
+  position: relative;
+  z-index: 1;
+}
+
+.aurora-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: float-slow 9s ease-in-out infinite alternate;
+}
+
+.aurora-orb-1 {
+  width: 220px; height: 220px;
+  top: -60px; right: 6%;
+  background: #f7d774;
+}
+
+.aurora-orb-2 {
+  width: 260px; height: 260px;
+  bottom: -90px; left: -40px;
+  background: #ff7a59;
+  animation-delay: -3s;
+}
+
+.aurora-orb-3 {
+  width: 160px; height: 160px;
+  top: 32%; left: 58%;
+  background: #7c6cff;
+  animation-delay: -6s;
+}
+
+.gold-text {
+  background: linear-gradient(90deg, #f7d774, #e3a82b, #fff3c4, #c9a227, #f7d774);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #f7d774, #e3a82b 55%, #c9a227);
+  color: #1c1917;
+  box-shadow: 0 8px 24px rgba(227, 168, 43, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-gold:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 32px rgba(227, 168, 43, 0.55);
+}
+
+.btn-glass {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(247, 215, 116, 0.7);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+}
+
+/* White card with a gold-to-violet gradient edge. */
+.gradient-border-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, #c9a227, #ff7a59, #7c6cff, #1e3a5f) border-box;
+  box-shadow: 0 12px 32px rgba(28, 25, 23, 0.1);
+}
+
+/* Gradient pill for active day / filter / completed states. */
+.pill-gradient {
+  background: linear-gradient(135deg, #e3a82b, #ff7a59 60%, #ff5c8a);
+  box-shadow: 0 6px 18px rgba(255, 122, 89, 0.4);
+}
+
+/* Itinerary block: a thin aurora bar across the top edge. */
+.block-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.block-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #c9a227, #ff7a59, #7c6cff);
+}
+
+/* Countdown strip: dark aurora ribbon instead of plain white. */
+.countdown-glow {
+  background: linear-gradient(90deg, #0b1d3a, #1e3a5f 40%, #5b1d5e);
+  color: #ffffff;
+}
+
 @keyframes rail-flow {
   from {
     stroke-dashoffset: 40;
@@ -159,6 +302,11 @@ details[open] > *:not(summary) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-aurora,
+  .aurora-orb,
+  .gold-text {
+    animation: none;
+  }
   .rail-flow-path {
     animation: none;
   }

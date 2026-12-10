@@ -132,6 +132,7 @@ export function ItinerarySection({
                 ? currentDayObj.shortTitle
                 : '六天五夜逐時手冊與隊友分流指南'}
             </h1>
+            <div aria-hidden="true" className="mt-3 h-1 w-24 rounded-full bg-gradient-to-r from-[#C9A227] via-[#FF7A59] to-[#7C6CFF]" />
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-[17px] md:text-sm text-[#57534E] tabular-nums">
@@ -161,7 +162,7 @@ export function ItinerarySection({
                   onClick={() => setCategoryFilter(cat.id)}
                   className={`px-4 min-h-[48px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#1C1917] text-white border-[#1C1917]'
+                      ? 'pill-gradient text-white border-transparent'
                       : 'bg-white text-[#57534E] border-[#E5E0D8] hover:border-[#A8A29E] hover:text-[#1C1917]'
                   }`}
                 >
@@ -207,7 +208,7 @@ export function ItinerarySection({
                   {/* Left Daily Quick-Ref Column (Weather + Logistics + Cutoff, zero title repeat) */}
                   <div className="lg:col-span-4 space-y-5 min-w-0">
                     {/* Clean Unboxed Daily Key Info */}
-                    <div className="bg-white border border-[#E5E0D8] rounded-[28px] p-5">
+                    <div className="gradient-border-card rounded-[28px] p-5">
                       <dl className="space-y-3.5 text-[17px] md:text-xs leading-[1.65]">
                         {day.jrPassDay && (
                           <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-[#EFECE6]">
@@ -276,7 +277,7 @@ export function ItinerarySection({
                             key={block.id}
                             id={`block-${block.id}`}
                             style={{ transitionDelay: `${Math.min(blockIdx, 5) * 60}ms` }}
-                            className={`scroll-mt-28 bg-white border rounded-[20px] md:rounded-[28px] transition-colors p-4 sm:p-6 md:p-7 min-w-0 reveal ${
+                            className={`scroll-mt-28 bg-white border rounded-[20px] md:rounded-[28px] transition-colors p-4 sm:p-6 md:p-7 min-w-0 reveal block-card ${
                               isDone ? 'border-[#D6CEBE] bg-[#FAF8F4]' : 'border-[#E5E0D8]'
                             }`}
                           >
@@ -289,7 +290,7 @@ export function ItinerarySection({
                                 >
                                   0{blockIdx + 1}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 font-mono text-[17px] md:text-sm font-semibold text-[#1E3A5F] tabular-nums">
+                                <span className="inline-flex items-center gap-1.5 font-mono text-[17px] md:text-sm font-semibold text-white tabular-nums bg-gradient-to-r from-[#1E3A5F] via-[#5B4BDB] to-[#B43E2B] px-3 py-1 rounded-full shadow-md">
                                   <Clock className="w-4 h-4" />
                                   {block.timeRange}
                                 </span>
@@ -307,7 +308,7 @@ export function ItinerarySection({
                                 aria-pressed={isDone}
                                 className={`inline-flex items-center gap-1.5 px-4 min-h-[44px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                                   isDone
-                                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                                    ? 'pill-gradient text-white border-transparent'
                                     : 'bg-white text-[#57534E] border-[#E5E0D8] hover:border-[#1E3A5F] hover:text-[#1E3A5F]'
                                 }`}
                               >

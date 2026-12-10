@@ -40,15 +40,15 @@ export function TripCountdownBar() {
   return (
     <div
       aria-label="行程出發倒數"
-      className="bg-white border-b border-[#E5E0D8]"
+      className="countdown-glow border-b border-white/10"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10 py-3 md:py-2.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[17px] md:text-xs leading-relaxed">
-        <div className="flex items-center gap-2 text-[#1C1917] tabular-nums">
-          <Calendar className="w-4 h-4 md:w-3.5 md:h-3.5 text-[#1E3A5F] shrink-0" />
+        <div className="flex items-center gap-2 text-white tabular-nums">
+          <Calendar className="w-4 h-4 md:w-3.5 md:h-3.5 text-[#F7D774] shrink-0" />
           {!isDuringTrip && !isFinished && (
             <span>
               距離 <span className="font-mono font-medium">2027/02/23</span> 九州出發還有{' '}
-              <strong className="font-mono text-[18px] md:text-sm font-semibold text-[#1E3A5F]">
+              <strong className="font-mono text-[18px] md:text-sm font-semibold gold-text">
                 {daysUntilTrip}
               </strong>{' '}
               天
@@ -69,7 +69,7 @@ export function TripCountdownBar() {
           )}
         </div>
 
-        <div className="hidden sm:flex items-center gap-2.5 text-[#78716C] tabular-nums">
+        <div className="hidden sm:flex items-center gap-2.5 text-white/70 tabular-nums">
           <span>星宇 JX842 桃園 ➔ 福岡</span>
           {daysUntilBooking > 0 && (
             <>

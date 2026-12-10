@@ -307,7 +307,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleOpenTab({ type: 'overview' })}
-            className="font-serif text-xl font-bold tracking-[0.12em] text-[#1E3A5F] whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-serif text-xl font-bold tracking-[0.12em] gold-text whitespace-nowrap shrink-0 cursor-pointer"
           >
             {TRIP_OVERVIEW.brand}
           </button>
@@ -372,7 +372,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setTaxiCardOpen(true)}
-              className="inline-flex items-center gap-2 px-4 min-h-[42px] md:min-h-0 md:py-2 bg-[#1E3A5F] text-white text-sm md:text-xs font-medium rounded-xl hover:bg-[#162C49] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-gold inline-flex items-center gap-2 px-4 min-h-[42px] md:min-h-0 md:py-2 text-sm md:text-xs font-medium rounded-xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <CarTaxiFront className="w-4 h-4 md:w-3.5 md:h-3.5" />
               <span>司機溝通卡</span>
@@ -404,7 +404,7 @@ export default function App() {
                 onClick={() => handleJumpToDay(day.dayNumber)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium rounded-2xl transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-[#1E3A5F] text-white shadow-xs'
+                    ? 'pill-gradient text-white shadow-lg'
                     : 'text-[#44403C] bg-white/80 hover:bg-white hover:text-[#1C1917]'
                 }`}
               >
@@ -448,25 +448,29 @@ export default function App() {
           <section id="overview" className="py-8 md:py-14 anim-tab-enter">
             <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10">
               {/* Asymmetric 2-Column Editorial Hero */}
+              <div className="hero-aurora relative overflow-hidden rounded-[28px] md:rounded-[36px] px-4 sm:px-6 md:px-8 py-7 md:py-10 text-white">
+                <div aria-hidden="true" className="aurora-orb aurora-orb-1" />
+                <div aria-hidden="true" className="aurora-orb aurora-orb-2" />
+                <div aria-hidden="true" className="aurora-orb aurora-orb-3" />
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch anim-hero">
                 {/* Left Column: Title, Deck & Primary Controls */}
                 <div className="lg:col-span-7 flex flex-col justify-between">
                   <div>
-                    <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-[#57534E] mb-3">
+                    <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-white/70 mb-3">
                       {TRIP_OVERVIEW.edition} · 2027 九州鐵道自由行
                     </p>
 
-                    <h1 className="font-serif text-[clamp(2rem,6.5vw,3.75rem)] font-semibold text-[#1C1917] leading-[1.22] md:leading-[1.16] tracking-tight headline-balance">
+                    <h1 className="font-serif text-[clamp(2rem,6.5vw,3.75rem)] font-semibold gold-text leading-[1.22] md:leading-[1.16] tracking-tight headline-balance">
                       {TRIP_OVERVIEW.title}
                     </h1>
 
-                    <p className="mt-4 md:mt-5 text-[17px] md:text-[16px] text-[#44403C] leading-[1.9] max-w-[54ch]">
+                    <p className="mt-4 md:mt-5 text-[17px] md:text-[16px] text-white/85 leading-[1.9] max-w-[54ch]">
                       以博多為圓心連住五晚，持 JR 北九州 5 日券放射暢遊門司港、小倉、由布院與熊本。
                     </p>
 
                     {/* 4-Member Travel Crew Roster */}
-                    <div className="mt-6 pt-5 border-t border-[#E5E0D8] hidden md:block">
-                      <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-[#78716C] mb-3">
+                    <div className="mt-6 pt-5 border-t border-white/15 hidden md:block">
+                      <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-white/60 mb-3">
                         TRAVEL CREW · 同行成員（{TRIP_OVERVIEW.members.length} 人）
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -490,7 +494,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleJumpToDay(0)}
-                        className="inline-flex items-center justify-center gap-2 px-5 min-h-[52px] bg-[#1C1917] text-white text-[17px] md:text-sm font-medium rounded-2xl hover:bg-[#292524] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                        className="btn-gold inline-flex items-center justify-center gap-2 px-5 min-h-[52px] text-[17px] md:text-sm font-medium rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <span>Day 0 樂house 披薩夜</span>
                         <ArrowDownRight className="w-4 h-4" />
@@ -499,7 +503,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleJumpToDay(1)}
-                        className="inline-flex items-center justify-center gap-2 px-5 min-h-[52px] bg-white text-[#1C1917] text-[17px] md:text-sm font-medium border border-[#D6CEBE] hover:border-[#1E3A5F] hover:text-[#1E3A5F] rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                        className="btn-glass inline-flex items-center justify-center gap-2 px-5 min-h-[52px] text-[17px] md:text-sm font-medium rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <span>進入 Day 1 九州出發</span>
                       </button>
@@ -507,7 +511,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleOpenTab({ type: 'logistics' })}
-                        className="hidden sm:inline-flex items-center justify-center gap-2 px-5 min-h-[52px] bg-white text-[#1C1917] text-[17px] md:text-sm font-medium border border-[#D6CEBE] hover:border-[#1E3A5F] hover:text-[#1E3A5F] rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+                        className="btn-glass hidden sm:inline-flex items-center justify-center gap-2 px-5 min-h-[52px] text-[17px] md:text-sm font-medium rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
                       >
                         <Luggage className="w-4 h-4" />
                         <span>
@@ -518,26 +522,26 @@ export default function App() {
                   </div>
 
                   {/* Quick Tab Links */}
-                  <div className="mt-7 pt-5 border-t border-[#E5E0D8] hidden md:flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[17px] md:text-xs text-[#57534E]">
-                    <span className="font-mono text-sm md:text-xs text-[#78716C]">快速入口：</span>
+                  <div className="mt-7 pt-5 border-t border-white/15 hidden md:flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[17px] md:text-xs text-white/75">
+                    <span className="font-mono text-sm md:text-xs text-white/60">快速入口：</span>
                     <button
                       type="button"
                       onClick={() => handleOpenTab({ type: 'rail-map' })}
-                      className="hover:text-[#1E3A5F] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
+                      className="hover:text-[#F7D774] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
                     >
                       北九州鐵道路線圖
                     </button>
                     <button
                       type="button"
                       onClick={() => handleOpenTab({ type: 'logistics' })}
-                      className="hover:text-[#1E3A5F] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
+                      className="hover:text-[#F7D774] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
                     >
                       JR 6 次指定席＆行李清單
                     </button>
                     <button
                       type="button"
                       onClick={() => handleOpenTab({ type: 'currency' })}
-                      className="hover:text-[#1E3A5F] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
+                      className="hover:text-[#F7D774] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
                     >
                       日圓台幣幣值轉換
                     </button>
@@ -545,7 +549,7 @@ export default function App() {
                 </div>
 
                 {/* Right Column: Flight & Base Hotel Archival Slip */}
-                <div className="lg:col-span-5 bg-white border border-[#E5E0D8] rounded-[20px] md:rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between reveal card-lift">
+                <div className="lg:col-span-5 gradient-border-card rounded-[20px] md:rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between reveal card-lift">
                   <div>
                     <div className="flex items-center justify-between text-sm md:text-xs font-mono text-[#78716C] pb-3.5 border-b border-[#EFECE6]">
                       <span>FLIGHT &amp; BASE STAY</span>
@@ -678,8 +682,10 @@ export default function App() {
                 </div>
               </div>
 
+              </div>
+
               {/* Full-Width 4-Column Operational Ribbon Below Hero Split */}
-              <div className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#E5E0D8] bg-white rounded-[20px] md:rounded-[28px] overflow-hidden divide-y lg:divide-y-0 sm:divide-x divide-[#E5E0D8] reveal">
+              <div className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gradient-border-card rounded-[20px] md:rounded-[28px] overflow-hidden divide-y lg:divide-y-0 sm:divide-x divide-[#E5E0D8] reveal">
                 <div className="p-5 md:p-6">
                   <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C]">
                     旅遊日期
@@ -708,7 +714,7 @@ export default function App() {
                   <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C]">
                     關鍵搶票時間
                   </p>
-                  <p className="mt-1.5 font-mono text-[18px] md:text-base font-semibold text-[#B43E2B] tabular-nums">
+                  <p className="mt-1.5 font-mono text-[18px] md:text-base font-semibold gold-text tabular-nums">
                     2027/01/25 09:00
                   </p>
                   <p className="mt-1 text-[17px] md:text-sm text-[#57534E]">
@@ -918,7 +924,7 @@ export default function App() {
             >
               <span
                 className={`inline-flex items-center justify-center px-3.5 py-1 rounded-full transition-colors duration-150 ${
-                  active ? 'bg-[#1E3A5F]/[0.11]' : 'bg-transparent'
+                  active ? 'pill-gradient text-white shadow-md' : 'bg-transparent'
                 }`}
               >
                 <Icon
