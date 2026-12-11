@@ -206,18 +206,18 @@ export const DAYS_ITINERARY: DayItinerary[] = [
     dayNumber: 0,
     date: '2027/02/22',
     weekday: '一',
-    shortTitle: '波奇家披薩派對',
-    routeSummary: '全員集結 ➔ 波奇家 ➔ 披薩派對＆行前確認',
+    shortTitle: '波奇家皮炎派對',
+    routeSummary: '全員集結 ➔ 波奇家 ➔ 皮炎派對＆行前確認',
     regionId: 'taiwan',
     regionLabel: '行前派對',
     stay: '台灣・出發前夕',
     jrTicketAdvice: '核對護照正本、eSIM、日幣現鈔零錢與隔日 JX842 機場集合時間。',
-    highlights: ['波奇家披薩派對', '4 人全員集結', '核對護照與現鈔'],
+    highlights: ['波奇家皮炎派對', '4 人全員集結', '核對護照與現鈔'],
     blocks: [
       {
         id: 'd0-1',
         timeRange: '出發前夜',
-        title: '波奇家披薩派對＆行前確認',
+        title: '波奇家皮炎派對＆行前確認',
         description:
           '19:00 假髮、班表人、尼哥、跟隨俠於「波奇家」集合開趴\n21:00 核對護照正本、eSIM、純現金店家日幣現鈔與隔日機場集合時間',
         categories: ['dining', 'sports_entertainment'],

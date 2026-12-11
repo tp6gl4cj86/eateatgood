@@ -520,7 +520,7 @@ export default function App() {
                         onClick={() => handleJumpToDay(0)}
                         className="btn-gold inline-flex items-center justify-center gap-2 px-5 min-h-[52px] text-[17px] md:text-sm font-medium rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <span>Day 0 波奇家披薩派對</span>
+                        <span>Day 0 波奇家皮炎派對</span>
                         <ArrowDownRight className="w-4 h-4" />
                       </button>
 
