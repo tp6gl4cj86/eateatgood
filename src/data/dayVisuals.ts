@@ -88,8 +88,8 @@ export const DAY_VISUAL_PROFILES: Record<number, DayVisualProfile> = {
   0: {
     dayNumber: 0,
     photo: day0Photo,
-    photoAlt: '樂house 行前披薩開趴夜',
-    figureCaption: '樂HOUSE社區 · 行前披薩夜',
+    photoAlt: '波奇家行前披薩派對夜',
+    figureCaption: '波奇家 · 行前披薩派對',
     locationStamp: '台灣',
     paceLabel: '輕鬆暖身',
     paceLevel: 1,
@@ -104,7 +104,7 @@ export const DAY_VISUAL_PROFILES: Record<number, DayVisualProfile> = {
     timelineSlots: [
       {
         blockId: 'd0-1',
-        shortLabel: '樂house 披薩夜＆核對',
+        shortLabel: '波奇家披薩派對＆核對',
         startHour: 19.0,
         endHour: 22.5,
         primaryCategory: 'dining',
@@ -112,7 +112,7 @@ export const DAY_VISUAL_PROFILES: Record<number, DayVisualProfile> = {
     ],
     routeNodes: [
       { name: '各自出發', detail: '帶護照與日幣現鈔', modeToNext: '集合', durationToNext: '20 分' },
-      { name: '樂HOUSE社區', detail: '披薩開趴與行前確認', modeToNext: '隔日', durationToNext: 'JX842' },
+      { name: '波奇家', detail: '披薩派對與行前確認', modeToNext: '隔日', durationToNext: 'JX842' },
       { name: '桃園機場', detail: '10:00 抵福岡' },
     ],
     crewPlan: {

@@ -206,29 +206,29 @@ export const DAYS_ITINERARY: DayItinerary[] = [
     dayNumber: 0,
     date: '2027/02/22',
     weekday: '一',
-    shortTitle: '「樂house」開趴披薩夜',
-    routeSummary: '全員集結 ➔ 樂HOUSE社區 ➔ 披薩開趴＆行前確認',
+    shortTitle: '波奇家披薩派對',
+    routeSummary: '全員集結 ➔ 波奇家 ➔ 披薩派對＆行前確認',
     regionId: 'taiwan',
     regionLabel: '行前派對',
     stay: '台灣・出發前夕',
     jrTicketAdvice: '核對護照正本、eSIM、日幣現鈔零錢與隔日 JX842 機場集合時間。',
-    highlights: ['樂house 披薩開趴', '4 人全員集結', '核對護照與現鈔'],
+    highlights: ['波奇家披薩派對', '4 人全員集結', '核對護照與現鈔'],
     blocks: [
       {
         id: 'd0-1',
         timeRange: '出發前夜',
-        title: '樂house 披薩開趴＆行前確認',
+        title: '波奇家披薩派對＆行前確認',
         description:
-          '19:00 假髮、班表人、尼哥、跟隨俠於「樂HOUSE社區」集合開趴\n21:00 核對護照正本、eSIM、純現金店家日幣現鈔與隔日機場集合時間',
+          '19:00 假髮、班表人、尼哥、跟隨俠於「波奇家」集合開趴\n21:00 核對護照正本、eSIM、純現金店家日幣現鈔與隔日機場集合時間',
         categories: ['dining', 'sports_entertainment'],
         spots: [
           {
-            name: '樂HOUSE社區',
-            jpName: '樂house',
+            name: '波奇家',
+            jpName: '248新北市五股區成德里成泰路三段577巷52號',
             note: '4 人行前集結',
             category: 'dining',
             mapUrl:
-              'https://www.google.com/maps/place/%E6%A8%82HOUSE%E7%A4%BE%E5%8D%80/data=!4m2!3m1!1s0x0:0x2d4762a0e03ba727?sa=X&ved=1t:2428&ictx=111',
+              'https://www.google.com/maps/search/?api=1&query=248%E6%96%B0%E5%8C%97%E5%B8%82%E4%BA%94%E8%82%A1%E5%8D%80%E6%88%90%E5%BE%B7%E9%87%8C%E6%88%90%E6%B3%B0%E8%B7%AF%E4%B8%89%E6%AE%B5577%E5%B7%B752%E8%99%9F',
           },
         ],
       },
