@@ -15,6 +15,7 @@
     font-family: var(--font-sans);
     background-color: #0b1220;
     color: #ede8dd;
+    color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
@@ -41,7 +42,7 @@
 
   /* Clear, visible keyboard / switch-control focus on touch + desktop. */
   :focus-visible {
-    outline: 2px solid #1E3A5F;
+    outline: 2px solid rgba(247, 215, 116, 0.85);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -480,7 +481,7 @@ details[open] > *:not(summary) {
   animation: shimmer 3s linear infinite;
   box-shadow: 0 0 12px rgba(247,215,116,0.6);
 }
-.save-point-card {
+.save-point-card, .game-card {
   position: relative;
   clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
   background: linear-gradient(160deg, #1d2947, #131c31 65%);
@@ -493,4 +494,29 @@ details[open] > *:not(summary) {
   .game-tab::after { display: none; }
   .mobile-tab-indicator.is-ready { transition: none; }
   .mobile-tab-btn { transition: none; }
+}
+
+/* Shared game-style pieces (same language as the Stay / save-point page) */
+.game-tile {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 1rem;
+}
+.game-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #f7d774;
+}
+.version-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f7d774;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  background: linear-gradient(90deg, rgba(124,108,255,0.4), rgba(255,122,89,0.4));
+  border: 1px solid rgba(247,215,116,0.45);
+  padding: 2px 8px;
+  white-space: nowrap;
 }

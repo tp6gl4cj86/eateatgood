@@ -141,10 +141,10 @@ export function OverviewFoodMapWidget({
     <section
       id="food-map"
       aria-labelledby="food-map-heading"
-      className="mt-10 md:mt-8 bg-white border border-[#E5E0D8] rounded-[28px] overflow-hidden"
+      className="mt-10 md:mt-8 game-card overflow-hidden"
     >
       {/* Header Bar */}
-      <div className="px-5 sm:px-6 md:px-8 py-5 sm:py-6 border-b border-[#EFECE6] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="px-5 sm:px-6 md:px-8 py-5 sm:py-6 border-b border-white/10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="max-w-2xl">
           <div className="flex items-center gap-2 text-sm md:text-xs font-mono tracking-wider text-[#B43E2B] mb-1.5">
             <Utensils className="w-4 h-4 shrink-0" />
@@ -152,24 +152,24 @@ export function OverviewFoodMapWidget({
           </div>
           <h2
             id="food-map-heading"
-            className="font-serif text-2xl sm:text-[1.75rem] font-semibold text-[#1C1917] leading-snug headline-balance"
+            className="font-serif text-2xl sm:text-[1.75rem] font-semibold gold-text leading-snug headline-balance"
           >
             北九州互動式在地美食推薦地圖
           </h2>
-          <p className="mt-1.5 text-[17px] md:text-sm text-[#57534E] leading-[1.7]">
+          <p className="mt-1.5 text-[17px] md:text-sm text-[#C9C2B4] leading-[1.7]">
             依類型或天數篩選，點擊標記查看必點與順路建議。
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0 tabular-nums">
-          <span className="text-sm md:text-xs font-mono text-[#78716C]">
+          <span className="text-sm md:text-xs font-mono text-[#9A9384]">
             符合條件 {visibleSpots.length} / {KYUSHU_FOOD_SPOTS.length} 間
           </span>
           {isFiltered && (
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] md:min-h-[32px] text-[15px] md:text-xs font-medium text-[#57534E] bg-[#FBF9F5] border border-[#E5E0D8] hover:border-[#1C1917] hover:text-[#1C1917] rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] md:min-h-[32px] text-[15px] md:text-xs font-medium text-[#C9C2B4] bg-white/5 border border-white/10 hover:border-[#F7D774] hover:text-[#F2EEE6] rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>重設篩選</span>
@@ -179,10 +179,10 @@ export function OverviewFoodMapWidget({
       </div>
 
       {/* Dual Filter Controls: Restaurant Type Filter + Trip Day Filter */}
-      <div className="px-5 sm:px-6 md:px-8 py-4 bg-[#FBF9F5] border-b border-[#EFECE6] space-y-3">
+      <div className="px-5 sm:px-6 md:px-8 py-4 bg-white/5 border-b border-white/10 space-y-3">
         {/* Row 1: Cuisine / Restaurant Type Filter Controls */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          <span className="text-sm md:text-xs font-mono text-[#78716C] shrink-0">
+          <span className="text-sm md:text-xs font-mono text-[#9A9384] shrink-0">
             餐廳類型：
           </span>
           <div
@@ -197,7 +197,7 @@ export function OverviewFoodMapWidget({
               className={`inline-flex items-center gap-1.5 px-4 min-h-[44px] md:min-h-[36px] text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 categoryFilter === 'all'
                   ? 'bg-[#1C1917] text-white border-[#1C1917]'
-                  : 'bg-white text-[#57534E] border-[#E5E0D8] hover:border-[#1C1917] hover:text-[#1C1917]'
+                  : 'bg-[#171E2E] text-[#C9C2B4] border-white/10 hover:border-[#F7D774] hover:text-[#F2EEE6]'
               }`}
             >
               <span>全部類型</span>
@@ -205,7 +205,7 @@ export function OverviewFoodMapWidget({
                 className={
                   categoryFilter === 'all'
                     ? 'text-white/75 font-mono'
-                    : 'text-[#A8A29E] font-mono'
+                    : 'text-[#9A9384] font-mono'
                 }
               >
                 {KYUSHU_FOOD_SPOTS.filter((s) => dayFilter === 'all' || s.dayNumber === dayFilter).length}
@@ -233,7 +233,7 @@ export function OverviewFoodMapWidget({
                   className={`inline-flex items-center gap-2 px-4 min-h-[44px] md:min-h-[36px] text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                     isActive
                       ? 'text-white shadow-xs'
-                      : 'bg-white text-[#44403C] border-[#E5E0D8] hover:border-[#A8A29E] hover:text-[#1C1917]'
+                      : 'bg-[#171E2E] text-[#C9C2B4] border-white/10 hover:border-[#A8A29E] hover:text-[#F2EEE6]'
                   }`}
                 >
                   <span
@@ -246,7 +246,7 @@ export function OverviewFoodMapWidget({
                   <span>{cat.label}</span>
                   <span
                     className={
-                      isActive ? 'text-white/80 font-mono' : 'text-[#A8A29E] font-mono'
+                      isActive ? 'text-white/80 font-mono' : 'text-[#9A9384] font-mono'
                     }
                   >
                     {matchCount}
@@ -258,8 +258,8 @@ export function OverviewFoodMapWidget({
         </div>
 
         {/* Row 2: Trip Day Filter Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 pt-2.5 border-t border-[#EFECE6]">
-          <span className="text-sm md:text-xs font-mono text-[#78716C] shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 pt-2.5 border-t border-white/10">
+          <span className="text-sm md:text-xs font-mono text-[#9A9384] shrink-0">
             行程天數：
           </span>
           <div
@@ -281,14 +281,14 @@ export function OverviewFoodMapWidget({
                   onClick={() => handleSelectDayFilter(opt.value)}
                   className={`inline-flex items-center gap-1.5 px-3.5 min-h-[42px] md:min-h-[34px] text-[15px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                     isActive
-                      ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                      : 'bg-white text-[#57534E] border-[#E5E0D8] hover:border-[#1E3A5F] hover:text-[#1C1917]'
+                      ? 'bg-[#2A3550] text-white border-[#1E3A5F]'
+                      : 'bg-[#171E2E] text-[#C9C2B4] border-white/10 hover:border-[#1E3A5F] hover:text-[#F2EEE6]'
                   }`}
                 >
                   <span>{opt.label}</span>
                   <span
                     className={
-                      isActive ? 'text-white/75 font-mono' : 'text-[#A8A29E] font-mono'
+                      isActive ? 'text-white/75 font-mono' : 'text-[#9A9384] font-mono'
                     }
                   >
                     {count}
@@ -301,11 +301,11 @@ export function OverviewFoodMapWidget({
       </div>
 
       {/* Main 2-Column Workspace: Interactive SVG Map (Left) + Restaurant Detail Dossier (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EFECE6]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
         {/* Left: Interactive Northern Kyushu Gourmet Map */}
-        <div className="lg:col-span-7 p-5 sm:p-6 md:p-8 flex flex-col justify-between bg-white">
+        <div className="lg:col-span-7 p-5 sm:p-6 md:p-8 flex flex-col justify-between bg-[#171E2E]">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm md:text-xs text-[#78716C] pb-3.5 border-b border-[#EFECE6]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm md:text-xs text-[#9A9384] pb-3.5 border-b border-white/10">
               <span className="font-mono tracking-wider">INTERACTIVE CULINARY SCHEMATIC</span>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 {FOOD_CATEGORIES.map((cat) => (
@@ -489,8 +489,8 @@ export function OverviewFoodMapWidget({
                           textAnchor={textAnchor}
                           fontSize="10.5"
                           fontWeight="600"
-                          fill="#292524"
-                          stroke="#FBF9F5"
+                          fill="#F2EEE6"
+                          stroke="#0B1220"
                           strokeWidth="3"
                           paintOrder="stroke"
                         >
@@ -554,8 +554,8 @@ export function OverviewFoodMapWidget({
           </div>
 
           {/* Mobile-Friendly Quick Spot Selector Strip */}
-          <div className="pt-3.5 border-t border-[#EFECE6]">
-            <p className="text-sm md:text-xs font-mono text-[#78716C] mb-2.5 tabular-nums">
+          <div className="pt-3.5 border-t border-white/10">
+            <p className="text-sm md:text-xs font-mono text-[#9A9384] mb-2.5 tabular-nums">
               {hasMatches
                 ? `快速切換餐廳標記（目前符合 ${visibleSpots.length} 間）：`
                 : '目前篩選條件無符合餐廳，可切換天數或點擊地圖淡化標記：'}
@@ -573,7 +573,7 @@ export function OverviewFoodMapWidget({
                       className={`inline-flex items-center gap-2 px-3.5 min-h-[42px] md:min-h-[34px] text-[15px] md:text-xs font-medium rounded-2xl border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                         isSelected
                           ? 'bg-[#1C1917] text-white border-[#1C1917]'
-                          : 'bg-[#FBF9F5] text-[#44403C] border-[#E5E0D8] hover:border-[#1E3A5F]'
+                          : 'bg-white/5 text-[#C9C2B4] border-white/10 hover:border-[#1E3A5F]'
                       }`}
                     >
                       <span
@@ -593,7 +593,7 @@ export function OverviewFoodMapWidget({
                   <button
                     type="button"
                     onClick={() => handleSelectDayFilter('all')}
-                    className="px-4 min-h-[42px] md:min-h-[34px] text-[15px] md:text-xs font-medium bg-[#1E3A5F] text-white rounded-2xl hover:bg-[#162C49] transition-colors whitespace-nowrap cursor-pointer"
+                    className="px-4 min-h-[42px] md:min-h-[34px] text-[15px] md:text-xs font-medium bg-[#2A3550] text-white rounded-2xl hover:bg-[#232F4D] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     查看全部天數的「{activeCategoryLabel}」
                   </button>
@@ -601,7 +601,7 @@ export function OverviewFoodMapWidget({
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="px-4 min-h-[42px] md:min-h-[34px] text-[15px] md:text-xs font-medium bg-white text-[#1C1917] border border-[#D6CEBE] hover:border-[#1C1917] rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-4 min-h-[42px] md:min-h-[34px] text-[15px] md:text-xs font-medium bg-[#171E2E] text-[#F2EEE6] border border-white/15 hover:border-[#F7D774] rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
                 >
                   顯示全部 {KYUSHU_FOOD_SPOTS.length} 間餐廳
                 </button>
@@ -613,13 +613,13 @@ export function OverviewFoodMapWidget({
         {/* Right: Selected Restaurant Featured Dossier Card (or Graceful Empty State) */}
         <div
           aria-live="polite"
-          className="lg:col-span-5 p-5 sm:p-6 md:p-8 bg-[#FBF9F5] flex flex-col justify-between gap-6"
+          className="lg:col-span-5 p-5 sm:p-6 md:p-8 bg-white/5 flex flex-col justify-between gap-6"
         >
           {activeSpot ? (
             <>
               <div>
                 {/* Quiet Unboxed Editorial Kicker */}
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm md:text-xs font-mono text-[#78716C] tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm md:text-xs font-mono text-[#9A9384] tabular-nums">
                   <span
                     className="font-semibold"
                     style={{ color: activeSpot.accentColor }}
@@ -637,22 +637,22 @@ export function OverviewFoodMapWidget({
                   </span>
                 </div>
 
-                <h3 className="font-serif text-2xl sm:text-[1.6rem] font-semibold text-[#1C1917] mt-2 leading-snug">
+                <h3 className="font-serif text-2xl sm:text-[1.6rem] font-semibold text-[#F2EEE6] mt-2 leading-snug">
                   {activeSpot.name}
                 </h3>
 
-                <p className="text-[16px] md:text-xs text-[#57534E] mt-1">
+                <p className="text-[16px] md:text-xs text-[#C9C2B4] mt-1">
                   {activeSpot.cuisine}
                 </p>
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-                  <span className="font-mono text-[15px] md:text-xs text-[#57534E]">
+                  <span className="font-mono text-[15px] md:text-xs text-[#C9C2B4]">
                     {activeSpot.jpName}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopyJpName(activeSpot.jpName)}
-                    className="inline-flex items-center gap-1 text-sm md:text-xs font-medium text-[#1E3A5F] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1 text-sm md:text-xs font-medium text-[#F7D774] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
                   >
                     {copiedJpName ? (
                       <>
@@ -669,19 +669,19 @@ export function OverviewFoodMapWidget({
                 </div>
 
                 {/* Restaurant Specialty Introduction */}
-                <p className="mt-4 text-[18px] md:text-[15px] text-[#292524] leading-[1.85]">
+                <p className="mt-4 text-[18px] md:text-[15px] text-[#E6E0D2] leading-[1.85]">
                   {activeSpot.description}
                 </p>
 
                 {/* Signature Dishes */}
-                <div className="mt-5 pt-4 border-t border-[#E5E0D8]">
-                  <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C] mb-2.5">
+                <div className="mt-5 pt-4 border-t border-white/10">
+                  <p className="text-sm md:text-xs font-mono tracking-wider text-[#9A9384] mb-2.5">
                     MUST-ORDER · 推薦必點招牌
                   </p>
-                  <ul className="space-y-1.5 text-[17px] md:text-sm text-[#1C1917]">
+                  <ul className="space-y-1.5 text-[17px] md:text-sm text-[#F2EEE6]">
                     {activeSpot.signatureDishes.map((dish, idx) => (
                       <li key={dish} className="flex items-baseline gap-2.5 leading-relaxed">
-                        <span className="font-mono text-xs text-[#A8A29E] tabular-nums shrink-0">
+                        <span className="font-mono text-xs text-[#9A9384] tabular-nums shrink-0">
                           0{idx + 1}
                         </span>
                         <span>{dish}</span>
@@ -691,27 +691,27 @@ export function OverviewFoodMapWidget({
                 </div>
 
                 {/* Clean Unboxed Practical Metadata Ledger */}
-                <dl className="mt-5 pt-4 border-t border-[#E5E0D8] space-y-3 text-[17px] md:text-xs leading-[1.7] tabular-nums">
+                <dl className="mt-5 pt-4 border-t border-white/10 space-y-3 text-[17px] md:text-xs leading-[1.7] tabular-nums">
                   <div className="flex items-start justify-between gap-4">
-                    <dt className="inline-flex items-center gap-1.5 text-[#78716C] shrink-0">
+                    <dt className="inline-flex items-center gap-1.5 text-[#9A9384] shrink-0">
                       <MapPin className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       <span>順路行程</span>
                     </dt>
-                    <dd className="text-[#1C1917] font-medium text-right">
+                    <dd className="text-[#F2EEE6] font-medium text-right">
                       {activeSpot.nearestStop}
                     </dd>
                   </div>
 
                   <div className="flex items-start justify-between gap-4">
-                    <dt className="inline-flex items-center gap-1.5 text-[#78716C] shrink-0">
+                    <dt className="inline-flex items-center gap-1.5 text-[#9A9384] shrink-0">
                       <Wallet className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       <span>預估人均</span>
                     </dt>
                     <dd className="text-right">
-                      <span className="font-mono font-semibold text-[#1C1917]">
+                      <span className="font-mono font-semibold text-[#F2EEE6]">
                         {formatYenRange(activeSpot.budgetYenMin, activeSpot.budgetYenMax)}
                       </span>
-                      <span className="block text-sm md:text-[11px] font-mono text-[#78716C]">
+                      <span className="block text-sm md:text-[11px] font-mono text-[#9A9384]">
                         {formatTwdRange(
                           activeSpot.budgetYenMin,
                           activeSpot.budgetYenMax,
@@ -722,28 +722,28 @@ export function OverviewFoodMapWidget({
                   </div>
 
                   <div className="flex items-start justify-between gap-4">
-                    <dt className="inline-flex items-center gap-1.5 text-[#78716C] shrink-0">
+                    <dt className="inline-flex items-center gap-1.5 text-[#9A9384] shrink-0">
                       <Clock className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       <span>營業時間</span>
                     </dt>
-                    <dd className="text-[#57534E] text-right">{activeSpot.hours}</dd>
+                    <dd className="text-[#C9C2B4] text-right">{activeSpot.hours}</dd>
                   </div>
                 </dl>
 
                 {/* Local Insider Tip */}
-                <div className="mt-4 px-4 py-3.5 bg-white border border-[#E5E0D8] rounded-[22px] text-[16px] md:text-xs text-[#44403C] leading-[1.75]">
-                  <span className="font-semibold text-[#1E3A5F] mr-1.5">用餐建議：</span>
+                <div className="mt-4 px-4 py-3.5 bg-[#171E2E] border border-white/10 rounded-[22px] text-[16px] md:text-xs text-[#C9C2B4] leading-[1.75]">
+                  <span className="font-semibold text-[#F7D774] mr-1.5">用餐建議：</span>
                   {activeSpot.tip}
                 </div>
               </div>
 
               {/* Action Footer: Google Maps Navigation + Jump to Day Itinerary */}
-              <div className="pt-4 border-t border-[#E5E0D8] grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a
                   href={activeSpot.mapUrl ?? buildGoogleMapsUrl(activeSpot.mapQuery)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 min-h-[48px] bg-[#1E3A5F] text-white text-[16px] md:text-xs font-medium rounded-2xl hover:bg-[#162C49] active:scale-[0.98] transition-all whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 min-h-[48px] bg-[#2A3550] text-white text-[16px] md:text-xs font-medium rounded-2xl hover:bg-[#232F4D] active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   <MapPin className="w-4 h-4 shrink-0" />
                   <span>Google Maps 導航</span>
@@ -753,7 +753,7 @@ export function OverviewFoodMapWidget({
                 <button
                   type="button"
                   onClick={() => onJumpToDay(activeSpot.dayNumber)}
-                  className="inline-flex items-center justify-center gap-2 px-4 min-h-[48px] bg-white text-[#1C1917] border border-[#D6CEBE] hover:border-[#1E3A5F] hover:text-[#1E3A5F] text-[16px] md:text-xs font-medium rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 min-h-[48px] bg-[#171E2E] text-[#F2EEE6] border border-white/15 hover:border-[#1E3A5F] hover:text-[#F7D774] text-[16px] md:text-xs font-medium rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
                 >
                   <span>查看 Day {activeSpot.dayNumber} 行程</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -762,12 +762,12 @@ export function OverviewFoodMapWidget({
             </>
           ) : (
             <div className="my-auto py-8 text-center space-y-4">
-              <Utensils className="w-8 h-8 text-[#A8A29E] mx-auto" />
+              <Utensils className="w-8 h-8 text-[#9A9384] mx-auto" />
               <div>
-                <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
+                <h3 className="font-serif text-xl font-semibold text-[#F2EEE6]">
                   Day {dayFilter} 暫無「{activeCategoryLabel}」分類餐廳
                 </h3>
-                <p className="mt-2 text-[17px] md:text-sm text-[#57534E] leading-[1.75]">
+                <p className="mt-2 text-[17px] md:text-sm text-[#C9C2B4] leading-[1.75]">
                   可切換為「全部天數」查看其他日期的「{activeCategoryLabel}」推薦，或直接點擊地圖上任一標記瀏覽。
                 </p>
               </div>
@@ -776,7 +776,7 @@ export function OverviewFoodMapWidget({
                   <button
                     type="button"
                     onClick={() => handleSelectDayFilter('all')}
-                    className="px-5 min-h-[46px] bg-[#1E3A5F] text-white text-[16px] md:text-xs font-medium rounded-2xl hover:bg-[#162C49] transition-colors whitespace-nowrap cursor-pointer"
+                    className="px-5 min-h-[46px] bg-[#2A3550] text-white text-[16px] md:text-xs font-medium rounded-2xl hover:bg-[#232F4D] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     查看全部天數的「{activeCategoryLabel}」
                   </button>
@@ -784,7 +784,7 @@ export function OverviewFoodMapWidget({
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="px-5 min-h-[46px] bg-white text-[#1C1917] border border-[#D6CEBE] hover:border-[#1C1917] text-[16px] md:text-xs font-medium rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-5 min-h-[46px] bg-[#171E2E] text-[#F2EEE6] border border-white/15 hover:border-[#F7D774] text-[16px] md:text-xs font-medium rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
                 >
                   重設所有篩選
                 </button>

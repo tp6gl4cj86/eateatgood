@@ -122,6 +122,9 @@ export function ItinerarySection({
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 md:mb-8">
           <div className="max-w-2xl">
+            <p className="quest-tag inline-block px-3 py-1 text-[11px] md:text-xs text-[#F7D774] mb-3">
+              MAIN QUEST · 每日行程
+            </p>
             <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-[#C9C2B4] mb-2 tabular-nums">
               {currentDayObj
                 ? `DAY 0${currentDayObj.dayNumber} · ${currentDayObj.date}（${currentDayObj.weekday}）· ${currentDayObj.regionLabel}`
@@ -129,7 +132,7 @@ export function ItinerarySection({
             </p>
             <h1
               id="itinerary-heading"
-              className="font-serif text-[1.75rem] sm:text-3xl md:text-4xl font-semibold text-[#F2EEE6] tracking-tight headline-balance leading-snug"
+              className="font-serif text-[1.75rem] sm:text-3xl md:text-4xl font-semibold gold-text tracking-tight headline-balance leading-snug"
             >
               {currentDayObj
                 ? currentDayObj.shortTitle
@@ -163,7 +166,7 @@ export function ItinerarySection({
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryFilter(cat.id)}
-                  className={`px-4 min-h-[48px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium rounded-2xl border transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`game-chip px-4 min-h-[48px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'pill-gradient text-white border-transparent'
                       : 'bg-[#171E2E] text-[#C9C2B4] border-white/10 hover:border-[#F7D774] hover:text-white'
@@ -239,14 +242,14 @@ export function ItinerarySection({
                       <div
                         className={`p-5 border rounded-[28px] transition-colors ${
                           highlight1900
-                            ? 'bg-[#FDF4F2] border-[#B43E2B]'
-                            : 'bg-[#F7F4EE] border-[#E5E0D8]'
+                            ? 'bg-[#B43E2B]/15 border-[#B43E2B]'
+                            : 'bg-white/5 border-white/10'
                         }`}
                       >
                         <p className="text-[17px] md:text-xs font-semibold text-[#B43E2B] mb-1.5">
                           19:00 隊友返程提醒
                         </p>
-                        <p className="text-[17px] md:text-xs text-[#292524] leading-[1.75] tabular-nums">
+                        <p className="text-[17px] md:text-xs text-[#E6E0D2] leading-[1.75] tabular-nums">
                           {day.teammate1900Cutoff}
                         </p>
                       </div>
@@ -325,7 +328,7 @@ export function ItinerarySection({
                             {/* Title & Scannable Time-Anchored Steps */}
                             <h3
                               className={`font-serif text-[1.4rem] sm:text-xl font-semibold mt-4 leading-snug ${
-                                isDone ? 'text-[#78716C] line-through' : 'text-[#F2EEE6]'
+                                isDone ? 'text-[#9A9384] line-through' : 'text-[#F2EEE6]'
                               }`}
                             >
                               {block.title}
@@ -340,7 +343,7 @@ export function ItinerarySection({
                                     className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3"
                                   >
                                     {time && (
-                                      <span className="inline-flex font-mono text-[15px] md:text-xs font-semibold text-[#1E3A5F] tabular-nums shrink-0 sm:min-w-[96px] bg-[#F3EFE8] px-2 py-0.5 rounded-lg sm:bg-transparent sm:px-0 sm:py-0 sm:rounded-none">
+                                      <span className="inline-flex font-mono text-[15px] md:text-xs font-semibold text-[#F7D774] tabular-nums shrink-0 sm:min-w-[96px] bg-white/10 px-2 py-0.5 rounded-lg sm:bg-transparent sm:px-0 sm:py-0 sm:rounded-none">
                                         {time}
                                       </span>
                                     )}
@@ -352,8 +355,8 @@ export function ItinerarySection({
 
                             {/* Transport Line Summary (only when distinct) */}
                             {block.transportSummary && (
-                              <div className="mt-4 pt-3.5 border-t border-[#F3EFE8] flex items-start gap-2.5 text-[17px] md:text-xs text-[#57534E]">
-                                <TrainFront className="w-5 h-5 md:w-4 md:h-4 text-[#1E3A5F] shrink-0 mt-1 md:mt-0.5" />
+                              <div className="mt-4 pt-3.5 border-t border-white/10 flex items-start gap-2.5 text-[17px] md:text-xs text-[#C9C2B4]">
+                                <TrainFront className="w-5 h-5 md:w-4 md:h-4 text-[#F7D774] shrink-0 mt-1 md:mt-0.5" />
                                 <span className="leading-[1.7] tabular-nums">
                                   {block.transportSummary}
                                 </span>
@@ -365,7 +368,7 @@ export function ItinerarySection({
                               <div
                                 className={`mt-4 px-5 py-3.5 border rounded-[28px] text-[17px] md:text-xs leading-[1.7] tabular-nums ${
                                   highlight1900
-                                    ? 'bg-[#FDF4F2] border-[#B43E2B] text-[#7F1D1D]'
+                                    ? 'bg-[#B43E2B]/15 border-[#B43E2B] text-[#7F1D1D]'
                                     : 'bg-white/5 border-white/10 text-[#C9C2B4]'
                                 }`}
                               >
@@ -379,7 +382,7 @@ export function ItinerarySection({
                             {/* Key Stops List with Google Maps Shortcut & One-Click Copy */}
                             {block.spots.length > 0 && (
                               <div className="mt-5 pt-4 border-t border-white/10">
-                                <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C] mb-3">
+                                <p className="text-sm md:text-xs font-mono tracking-wider text-[#9A9384] mb-3">
                                   地點導航
                                 </p>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

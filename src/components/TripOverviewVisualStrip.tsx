@@ -46,13 +46,13 @@ export function TripOverviewVisualStrip({
   return (
     <div className="space-y-6 mb-8">
       {/* 7-Day Photo Filmstrip Quick Visual Jump */}
-      <div className="bg-white border border-[#E5E0D8] rounded-[28px] p-5 sm:p-6">
+      <div className="game-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2 text-[15px] md:text-xs font-mono font-semibold text-[#1E3A5F]">
+          <div className="flex items-center gap-2 text-[15px] md:text-xs font-mono font-semibold text-[#F7D774]">
             <Camera className="w-4 h-4 shrink-0" />
             <span>每日行程速覽</span>
           </div>
-          <span className="text-sm md:text-xs font-mono text-[#78716C] tabular-nums">
+          <span className="text-sm md:text-xs font-mono text-[#9A9384] tabular-nums">
             Day 0 – Day 6 · 共 7 天
           </span>
         </div>
@@ -65,7 +65,7 @@ export function TripOverviewVisualStrip({
                 key={day.dayNumber}
                 type="button"
                 onClick={() => onSelectDay(day.dayNumber)}
-                className="group relative w-[224px] sm:w-[236px] shrink-0 text-left rounded-[22px] overflow-hidden border border-[#E5E0D8] hover:border-[#1E3A5F] transition-all active:scale-[0.99] cursor-pointer bg-[#1C1917]"
+                className="group relative w-[224px] sm:w-[236px] shrink-0 text-left rounded-[22px] overflow-hidden border border-white/10 hover:border-[#1E3A5F] transition-all active:scale-[0.99] cursor-pointer bg-[#1C1917]"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden">
                   {!hasFailed ? (
@@ -111,9 +111,9 @@ export function TripOverviewVisualStrip({
 
       {/* 7-Day Steps vs Local Transit Comparison Bar Chart (shown in All-Days View) */}
       {showComparisonChart && (
-        <div className="bg-white border border-[#E5E0D8] rounded-[28px] p-5 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EFECE6]">
-            <div className="flex items-center gap-2 text-[15px] md:text-xs font-mono font-semibold text-[#1E3A5F]">
+        <div className="game-card p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
+            <div className="flex items-center gap-2 text-[15px] md:text-xs font-mono font-semibold text-[#F7D774]">
               <BarChart3 className="w-4 h-4 shrink-0" />
               <span>七日步數與車程對比</span>
             </div>
@@ -121,7 +121,7 @@ export function TripOverviewVisualStrip({
             <div
               role="group"
               aria-label="切換對比指標"
-              className="inline-flex items-center p-1 bg-[#F3EFE8] rounded-2xl shrink-0 self-start sm:self-auto"
+              className="inline-flex items-center p-1 bg-white/10 rounded-2xl shrink-0 self-start sm:self-auto"
             >
               <button
                 type="button"
@@ -129,8 +129,8 @@ export function TripOverviewVisualStrip({
                 aria-pressed={chartMetric === 'steps'}
                 className={`px-3.5 py-1.5 text-sm md:text-xs font-medium rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
                   chartMetric === 'steps'
-                    ? 'bg-white text-[#1E3A5F] shadow-xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
+                    ? 'bg-[#171E2E] text-[#F7D774] shadow-xs'
+                    : 'text-[#C9C2B4] hover:text-[#F2EEE6]'
                 }`}
               >
                 預估步數
@@ -141,8 +141,8 @@ export function TripOverviewVisualStrip({
                 aria-pressed={chartMetric === 'transit'}
                 className={`px-3.5 py-1.5 text-sm md:text-xs font-medium rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
                   chartMetric === 'transit'
-                    ? 'bg-white text-[#1E3A5F] shadow-xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
+                    ? 'bg-[#171E2E] text-[#F7D774] shadow-xs'
+                    : 'text-[#C9C2B4] hover:text-[#F2EEE6]'
                 }`}
               >
                 在地車程（分）
@@ -166,7 +166,7 @@ export function TripOverviewVisualStrip({
                       y1={y}
                       x2={svgWidth - padRight}
                       y2={y}
-                      stroke={tick === 0 ? '#CBC3B6' : '#EFECE6'}
+                      stroke={tick === 0 ? '#8A94AC' : '#2A3550'}
                       strokeWidth={tick === 0 ? 1 : 0.75}
                       strokeDasharray={tick === 0 ? undefined : '3 3'}
                     />
