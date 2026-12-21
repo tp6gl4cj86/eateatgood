@@ -114,6 +114,16 @@ function loadPersistedState(): PersistedState {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>({ type: 'overview' });
+  // Mobile tabbar gold indicator: enable its slide transition only after
+  // first paint so the initial position is placed without animation.
+  const [tabbarReady, setTabbarReady] = useState(false);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setTabbarReady(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const mobileTabIndex = (
+    ['overview', 'day', 'rail-map', 'racing', 'stay'] as const
+  ).indexOf(activeTab.type as 'overview' | 'day' | 'rail-map' | 'racing' | 'stay');
   const [lastViewedDay, setLastViewedDay] = useState<number | 'all'>(1);
   const [selectedRegion, setSelectedRegion] = useState<RailDestination['id']>('hakata');
   const [taxiCardOpen, setTaxiCardOpen] = useState(false);
@@ -985,7 +995,17 @@ export default function App() {
         aria-label="手機底部主導覽"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0E1626]/95 backdrop-blur-md border-t border-white/10 rounded-t-[28px] shadow-[0_-4px_24px_rgba(0,0,0,0.5)] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 h-[68px] px-1.5">
+        <div className="relative grid grid-cols-5 h-[68px] px-1.5">
+          {/* Gold selection indicator: slides left/right to the active
+              tab instead of each button flashing its own background. */}
+          <span
+            aria-hidden="true"
+            className={`mobile-tab-indicator ${tabbarReady ? 'is-ready' : ''}`}
+            style={{
+              transform: `translateX(${Math.max(mobileTabIndex, 0) * 100}%)`,
+              opacity: mobileTabIndex >= 0 ? 1 : 0,
+            }}
+          />
           {(
             [
               {
@@ -1030,8 +1050,8 @@ export default function App() {
               type="button"
               onClick={onClick}
               aria-current={active ? 'page' : undefined}
-              className={`game-tab flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
-                active ? 'is-active' : 'text-[#9A9384] hover:text-white'
+              className={`mobile-tab-btn relative z-10 flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                active ? 'text-[#1C1917]' : 'text-[#9A9384] hover:text-white'
               }`}
             >
               <span className="inline-flex items-center justify-center px-2 py-0.5">
@@ -1042,11 +1062,7 @@ export default function App() {
                   }`}
                 />
               </span>
-              <span
-                className={`text-[11px] whitespace-nowrap leading-tight ${
-                  active ? 'font-bold' : 'font-medium'
-                }`}
-              >
+              <span className="text-[11px] whitespace-nowrap leading-tight font-semibold">
                 {label}
               </span>
             </button>

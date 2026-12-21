@@ -428,6 +428,34 @@ details[open] > *:not(summary) {
   color: #1c1917;
   box-shadow: 0 0 18px rgba(247, 215, 116, 0.55), inset 0 1px 0 rgba(255,255,255,0.7);
 }
+/* Mobile bottom tabbar: one gold indicator slides to the active tab.
+   The bar is a 5-column grid with 6px side padding, so the indicator
+   is exactly one column wide and translateX(index * 100%) lands it
+   under the target tab at any viewport width (resize-safe). */
+.mobile-tab-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 5);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: linear-gradient(160deg, #f7d774, #e3a82b 55%, #b97f14);
+  box-shadow: 0 0 18px rgba(247, 215, 116, 0.55), inset 0 1px 0 rgba(255,255,255,0.7);
+  pointer-events: none;
+  will-change: transform;
+}
+.mobile-tab-indicator.is-ready {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.mobile-tab-btn {
+  background: transparent;
+  transition: color 0.25s ease;
+}
+.mobile-tab-btn:active { transform: scale(0.96); }
+.mobile-tab-btn:focus-visible {
+  outline: 2px solid rgba(247, 215, 116, 0.8);
+  outline-offset: -2px;
+}
 .game-chip {
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   transition: transform 0.15s ease, filter 0.2s ease;
@@ -463,4 +491,6 @@ details[open] > *:not(summary) {
 @media (prefers-reduced-motion: reduce) {
   .xp-fill, .save-orb { animation: none; }
   .game-tab::after { display: none; }
+  .mobile-tab-indicator.is-ready { transition: none; }
+  .mobile-tab-btn { transition: none; }
 }
