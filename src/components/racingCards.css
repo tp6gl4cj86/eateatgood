@@ -147,11 +147,12 @@
   padding: 2px 8px; border-radius: 999px; text-shadow: 0 1px 3px rgba(0,0,0,0.7);
 }
 
+.rc-topleft { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .rc-action {
-  position: absolute; left: 10px; top: 34%; z-index: 6;
-  writing-mode: vertical-rl;
-  color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.22em;
+  color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.14em;
   text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+  background: rgba(8, 12, 22, 0.45);
+  padding: 2px 7px; border-radius: 6px;
 }
 .rc-action small { color: var(--fxc); font-size: 9px; letter-spacing: 0.3em; }
 

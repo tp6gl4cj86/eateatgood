@@ -18,6 +18,19 @@ import './racingCards.css';
    WebGL 失敗時退回 CSS 粒子。
    ============================================================ */
 
+interface FxElement {
+  sprite: any;
+  kind: 'drift' | 'orbit';
+  speed: number;
+  phase: number;
+  sway: number;
+  spin: number;
+  baseScale: number;
+  angle: number;
+  orbitSpeed: number;
+  twinkle: number;
+}
+
 interface FxEntry {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -26,16 +39,10 @@ interface FxEntry {
   visible: boolean;
   scene?: any;
   camera?: any;
-  points?: any;
-  orbit?: any;
+  elements?: FxElement[];
   bolt?: any;
-  glow?: any;
   flash?: any;
-  embers?: any;
-  emberParams?: Float32Array;
   flames?: any[];
-  params?: Float32Array;
-  orbitParams?: Float32Array;
   nextBolt: number;
   boltUntil: number;
 }
@@ -44,18 +51,40 @@ const fxEntries = new Set<FxEntry>();
 let threeMod: any = null;
 let renderer: any = null;
 let spriteTex: any = null;
+let shapeTex: Record<string, any> = {};
 let rafId: number | null = null;
 let lastFrame = 0;
 let webglFailed = false;
 const failListeners = new Set<() => void>();
 
-const RISE_FX: RacingFx[] = ['fire', 'light', 'water', 'poison', 'dark', 'psychic'];
-const FALL_FX: RacingFx[] = ['ice', 'grass', 'rock', 'flying'];
-// 每種屬性的粒子速度個性（火最快、冰雪緩降、飛行疾馳）
-const FX_SPEED: Partial<Record<RacingFx, number>> = {
-  fire: 2.1, bolt: 0.7, ice: 0.6, grass: 0.7, rock: 0.85, water: 1.3,
-  psychic: 1.2, dragon: 1.1, light: 1.0, dark: 0.85, poison: 1.1,
-  flying: 1.45, steel: 0.9,
+/* 每種屬性都有看得懂形狀的元素在飄落／上升／環繞，
+   不是粉塵：雪花、葉子、岩石、羽毛、水泡、星芒、鋼片、光環、鬼火… */
+type FxShape = 'snow' | 'leaf' | 'rock' | 'feather' | 'bubble' | 'ring' | 'star' | 'shard' | 'wisp' | 'spark' | 'ember' | 'drop';
+interface FxTheme {
+  shape: FxShape;
+  dir: 1 | -1; // 1 上升 -1 飄落
+  drift: number; // 卡面內元素數
+  orbit: number; // 環繞元素數
+  size: [number, number];
+  speed: [number, number];
+  sway: number;
+  spin: number;
+  twinkle?: boolean;
+}
+const FX_THEME: Record<RacingFx, FxTheme> = {
+  bolt:    { shape: 'spark',   dir: -1, drift: 22, orbit: 14, size: [0.3, 0.55],  speed: [0.9, 1.7],  sway: 0.12, spin: 2.2, twinkle: true },
+  dragon:  { shape: 'wisp',    dir: 1,  drift: 16, orbit: 18, size: [0.42, 0.72], speed: [0.45, 0.85], sway: 0.22, spin: 0.7 },
+  light:   { shape: 'star',    dir: -1, drift: 26, orbit: 12, size: [0.34, 0.62], speed: [0.35, 0.7],  sway: 0.16, spin: 1.4, twinkle: true },
+  steel:   { shape: 'shard',   dir: -1, drift: 26, orbit: 10, size: [0.3, 0.52],  speed: [0.7, 1.25],  sway: 0.08, spin: 2.6, twinkle: true },
+  flying:  { shape: 'feather', dir: -1, drift: 20, orbit: 10, size: [0.44, 0.74], speed: [0.32, 0.62], sway: 0.42, spin: 1.1 },
+  psychic: { shape: 'ring',    dir: 1,  drift: 16, orbit: 18, size: [0.4, 0.7],   speed: [0.4, 0.8],   sway: 0.2,  spin: 1.8, twinkle: true },
+  rock:    { shape: 'rock',    dir: -1, drift: 24, orbit: 8,  size: [0.32, 0.58], speed: [0.85, 1.5],  sway: 0.06, spin: 2.4 },
+  ice:     { shape: 'snow',    dir: -1, drift: 30, orbit: 10, size: [0.34, 0.62], speed: [0.38, 0.75], sway: 0.3,  spin: 1.2 },
+  fire:    { shape: 'ember',   dir: 1,  drift: 34, orbit: 10, size: [0.3, 0.58],  speed: [0.8, 1.6],   sway: 0.26, spin: 0.6, twinkle: true },
+  grass:   { shape: 'leaf',    dir: -1, drift: 26, orbit: 10, size: [0.38, 0.66], speed: [0.42, 0.8],  sway: 0.4,  spin: 1.9 },
+  dark:    { shape: 'wisp',    dir: 1,  drift: 22, orbit: 14, size: [0.44, 0.76], speed: [0.36, 0.7],  sway: 0.26, spin: 0.8 },
+  water:   { shape: 'bubble',  dir: 1,  drift: 28, orbit: 10, size: [0.32, 0.62], speed: [0.55, 1.05], sway: 0.18, spin: 0.4 },
+  poison:  { shape: 'bubble',  dir: 1,  drift: 26, orbit: 12, size: [0.36, 0.66], speed: [0.45, 0.9],  sway: 0.22, spin: 0.5, twinkle: true },
 };
 
 function makeSprite(THREE: any) {
@@ -72,70 +101,204 @@ function makeSprite(THREE: any) {
   return new THREE.CanvasTexture(c);
 }
 
+/* 形狀貼圖：白／灰階繪製，材質再用屬性色染色 */
+function makeShapeTextures(THREE: any) {
+  const make = (draw: (g: CanvasRenderingContext2D) => void) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d')!;
+    g.translate(64, 64);
+    draw(g);
+    return new THREE.CanvasTexture(c);
+  };
+  const glow = (g: CanvasRenderingContext2D, r: number, a = 0.5) => {
+    const grad = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    grad.addColorStop(0, `rgba(255,255,255,${a})`);
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+  };
+  shapeTex = {
+    snow: make((g) => {
+      glow(g, 56, 0.35);
+      g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        g.save(); g.rotate((i * Math.PI) / 3);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -50); g.stroke();
+        g.lineWidth = 5;
+        g.beginPath(); g.moveTo(0, -30); g.lineTo(-13, -43); g.moveTo(0, -30); g.lineTo(13, -43); g.stroke();
+        g.restore();
+      }
+    }),
+    leaf: make((g) => {
+      g.rotate(-0.6);
+      const grad = g.createLinearGradient(0, -52, 0, 52);
+      grad.addColorStop(0, '#eaffea'); grad.addColorStop(1, '#9fe8a8');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, -54);
+      g.bezierCurveTo(34, -20, 30, 30, 0, 54);
+      g.bezierCurveTo(-30, 30, -34, -20, 0, -54);
+      g.fill();
+      g.strokeStyle = 'rgba(30,90,40,0.65)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(0, -50); g.lineTo(0, 56); g.stroke();
+    }),
+    rock: make((g) => {
+      const pts: Array<[number, number]> = [[-38, -18], [-14, -44], [26, -38], [46, -6], [30, 34], [-8, 46], [-42, 22]];
+      const grad = g.createLinearGradient(-40, -44, 40, 46);
+      grad.addColorStop(0, '#f4e9d8'); grad.addColorStop(0.55, '#c9b18c'); grad.addColorStop(1, '#8a6f4d');
+      g.fillStyle = grad;
+      g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(70,50,30,0.7)'; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(-14, -44); g.lineTo(-4, 4); g.lineTo(30, 34);
+      g.moveTo(-4, 4); g.lineTo(46, -6); g.stroke();
+    }),
+    feather: make((g) => {
+      g.rotate(0.5);
+      const grad = g.createLinearGradient(0, -56, 0, 56);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#bfe4ff');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, -58);
+      g.bezierCurveTo(26, -30, 24, 26, 2, 52);
+      g.bezierCurveTo(-16, 26, -20, -28, 0, -58);
+      g.fill();
+      g.strokeStyle = 'rgba(90,140,190,0.8)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(0, -56); g.lineTo(2, 60); g.stroke();
+      g.lineWidth = 3;
+      for (let i = 0; i < 6; i++) {
+        const y = -38 + i * 15;
+        g.beginPath(); g.moveTo(0, y); g.lineTo(17, y - 10); g.stroke();
+        g.beginPath(); g.moveTo(0, y); g.lineTo(-14, y - 9); g.stroke();
+      }
+    }),
+    bubble: make((g) => {
+      glow(g, 52, 0.3);
+      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 6;
+      g.beginPath(); g.arc(0, 0, 42, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.9)';
+      g.beginPath(); g.arc(-16, -18, 9, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(14, 20, 5, 0, Math.PI * 2); g.fill();
+    }),
+    ring: make((g) => {
+      glow(g, 58, 0.4);
+      g.strokeStyle = '#fff'; g.lineWidth = 9;
+      g.beginPath(); g.arc(0, 0, 38, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#fff';
+      g.beginPath(); g.arc(0, 0, 10, 0, Math.PI * 2); g.fill();
+    }),
+    star: make((g) => {
+      glow(g, 58, 0.45);
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.moveTo(0, -56); g.quadraticCurveTo(7, -7, 56, 0); g.quadraticCurveTo(7, 7, 0, 56);
+      g.quadraticCurveTo(-7, 7, -56, 0); g.quadraticCurveTo(-7, -7, 0, -56);
+      g.fill();
+    }),
+    shard: make((g) => {
+      const grad = g.createLinearGradient(-30, -54, 30, 54);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.5, '#cfe0f2'); grad.addColorStop(1, '#7e97b5');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, -56); g.lineTo(26, -8); g.lineTo(10, 54); g.lineTo(-20, 20); g.lineTo(-26, -16);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(240,250,255,0.9)'; g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.moveTo(0, -56); g.lineTo(-2, 54); g.stroke();
+    }),
+    wisp: make((g) => {
+      glow(g, 56, 0.4);
+      const grad = g.createRadialGradient(0, 16, 2, 0, 0, 54);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.45, 'rgba(255,255,255,0.85)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, -58);
+      g.bezierCurveTo(30, -18, 34, 22, 16, 42);
+      g.bezierCurveTo(6, 54, -6, 54, -16, 42);
+      g.bezierCurveTo(-34, 22, -28, -20, 0, -58);
+      g.fill();
+    }),
+    spark: make((g) => {
+      glow(g, 54, 0.45);
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.moveTo(12, -58); g.lineTo(-26, 8); g.lineTo(-2, 8); g.lineTo(-14, 58);
+      g.lineTo(28, -10); g.lineTo(2, -10);
+      g.closePath(); g.fill();
+    }),
+    ember: make((g) => {
+      const grad = g.createRadialGradient(0, 0, 0, 0, 0, 52);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.35, 'rgba(255,255,255,0.95)');
+      grad.addColorStop(0.7, 'rgba(255,255,255,0.4)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.beginPath(); g.arc(0, 0, 52, 0, Math.PI * 2); g.fill();
+    }),
+    drop: make((g) => {
+      glow(g, 52, 0.3);
+      const grad = g.createLinearGradient(0, -52, 0, 52);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#a8dcff');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, -54);
+      g.bezierCurveTo(30, -6, 38, 18, 26, 38);
+      g.bezierCurveTo(14, 56, -14, 56, -26, 38);
+      g.bezierCurveTo(-38, 18, -30, -6, 0, -54);
+      g.fill();
+    }),
+  };
+}
+
 function buildScene(THREE: any, entry: FxEntry) {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1.35, 1.35, 1.85, -1.85, 0.1, 10);
   camera.position.z = 5;
-  const color = new THREE.Color(entry.color).lerp(new THREE.Color(0xffffff), 0.28).multiplyScalar(1.7);
+  const theme = FX_THEME[entry.fx];
+  const baseColor = new THREE.Color(entry.color);
+  const tint = baseColor.clone().lerp(new THREE.Color(0xffffff), 0.32).multiplyScalar(1.55);
+  const whiteTint = new THREE.Color(0xffffff).multiplyScalar(1.35);
+  const tex = shapeTex[theme.shape];
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-  // 卡面內粒子：每張卡都要有明顯存在感，不只火/電專屬層
-  const N = entry.fx === 'fire' ? 320 : entry.fx === 'bolt' ? 260 : 330;
-  const pos = new Float32Array(N * 3);
-  const params = new Float32Array(N * 4); // speed, driftPhase, sizeSeed, sway
-  for (let i = 0; i < N; i++) {
-    pos[i * 3] = (Math.random() * 2 - 1) * 1.15;
-    pos[i * 3 + 1] = (Math.random() * 2 - 1) * 1.65;
-    pos[i * 3 + 2] = Math.random() * 0.6;
-    params[i * 4] = 0.25 + Math.random() * 0.75;
-    params[i * 4 + 1] = Math.random() * Math.PI * 2;
-    params[i * 4 + 2] = Math.random();
-    params[i * 4 + 3] = 0.05 + Math.random() * 0.16;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({
-    color, size: entry.fx === 'dark' ? 0.72 : 0.56, map: spriteTex,
-    transparent: true, opacity: entry.fx === 'dark' ? 0.85 : 1,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
-  });
-  const points = new THREE.Points(geo, mat);
-  scene.add(points);
-
-  // 環繞卡片的軌道粒子（前景大顆、背面被卡面遮擋的景深感由 z 與透明度營造）
-  const M = 88;
-  const opos = new Float32Array(M * 3);
-  const oparams = new Float32Array(M * 3); // angle, speed, radiusJitter
-  for (let i = 0; i < M; i++) {
-    oparams[i * 3] = (i / M) * Math.PI * 2 + Math.random() * 0.3;
-    oparams[i * 3 + 1] = 0.25 + Math.random() * 0.45;
-    oparams[i * 3 + 2] = 0.92 + Math.random() * 0.22;
-  }
-  const ogeo = new THREE.BufferGeometry();
-  ogeo.setAttribute('position', new THREE.BufferAttribute(opos, 3));
-  const omat = new THREE.PointsMaterial({
-    color, size: 0.68, map: spriteTex, transparent: true, opacity: 1,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
-  });
-  const orbit = new THREE.Points(ogeo, omat);
-  scene.add(orbit);
-
-  // 底部屬性光暈（火屬性最強、脈動；其他屬性淡淡襯底）
-  const glowMat = new THREE.SpriteMaterial({
-    color: entry.fx === 'fire' ? new THREE.Color(0xff5a1f).multiplyScalar(1.8) : color,
-    map: spriteTex, transparent: true,
-    opacity: entry.fx === 'fire' ? 0.95 : 0.9,
-    blending: THREE.AdditiveBlending, depthWrite: false,
-  });
-  const glow = new THREE.Sprite(glowMat);
-  glow.position.set(0, -1.55, 0.2);
-  glow.scale.set(2.55, 1.7, 1);
-  scene.add(glow);
+  const elements: FxElement[] = [];
+  const addElement = (kind: 'drift' | 'orbit', i: number, total: number) => {
+    const useWhite = theme.shape === 'leaf' || theme.shape === 'rock' || theme.shape === 'feather' || Math.random() < 0.22;
+    const mat = new THREE.SpriteMaterial({
+      map: tex,
+      color: useWhite ? whiteTint : tint,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      rotation: Math.random() * Math.PI * 2,
+    });
+    const sprite = new THREE.Sprite(mat);
+    const baseScale = rand(theme.size[0], theme.size[1]) * (kind === 'orbit' ? 1.18 : 1);
+    sprite.scale.set(baseScale, baseScale, 1);
+    if (kind === 'drift') {
+      sprite.position.set(rand(-1.12, 1.12), rand(-1.72, 1.72), rand(0.25, 0.75));
+    }
+    scene.add(sprite);
+    elements.push({
+      sprite,
+      kind,
+      speed: rand(theme.speed[0], theme.speed[1]),
+      phase: Math.random() * Math.PI * 2,
+      sway: theme.sway * rand(0.6, 1.3),
+      spin: theme.spin * rand(-1, 1),
+      baseScale,
+      angle: (i / Math.max(1, total)) * Math.PI * 2 + rand(-0.2, 0.2),
+      orbitSpeed: rand(0.5, 0.95) * (entry.fx === 'bolt' || entry.fx === 'psychic' ? 1.5 : 1),
+      twinkle: theme.twinkle ? rand(2.2, 4.5) : 0,
+    });
+  };
+  for (let i = 0; i < theme.drift; i++) addElement('drift', i, theme.drift);
+  for (let i = 0; i < theme.orbit; i++) addElement('orbit', i, theme.orbit);
 
   // 電屬性：鋸齒閃電
   let bolt: any = null;
   let flash: any = null;
   if (entry.fx === 'bolt') {
-    // LineBasicMaterial 線寬固定 1px，用多條平行偏移線疊出粗電弧
     bolt = new THREE.Group();
     for (let k = -3; k <= 3; k++) {
       const bgeo = new THREE.BufferGeometry();
@@ -161,48 +324,9 @@ function buildScene(THREE: any, entry: FxEntry) {
     scene.add(flash);
   }
 
-  // 全屬性亮色粒子層（白芯＋屬性色）：每張卡都要看得見粒子在動，
-  // 火屬性是白熱火星＋底部火舌，其他屬性依升/降方向飄移。
-  let embers: any = null;
-  let emberParams: Float32Array | undefined;
+  // 火屬性：卡面底部火舌（卡內，不做卡下光暈）
   let flames: any[] = [];
-  {
-    const EN = entry.fx === 'fire' ? 260 : 290;
-    const epos = new Float32Array(EN * 3);
-    const ecol = new Float32Array(EN * 3);
-    emberParams = new Float32Array(EN * 3); // speed, phase, sway
-    const base = new THREE.Color(entry.color);
-    const palette = entry.fx === 'fire'
-      ? [0xffffff, 0xffe9a3, 0xffc93d, 0xff7a2f, 0xff3d00].map(
-          (h) => new THREE.Color(h).multiplyScalar(2.2),
-        )
-      : [
-          new THREE.Color(0xffffff).multiplyScalar(2.6),
-          base.clone().lerp(new THREE.Color(0xffffff), 0.45).multiplyScalar(2.8),
-          base.clone().multiplyScalar(2.6),
-          base.clone().lerp(new THREE.Color(0xffffff), 0.2).multiplyScalar(2.2),
-        ];
-    for (let i = 0; i < EN; i++) {
-      epos[i * 3] = (Math.random() * 2 - 1) * 1.05;
-      epos[i * 3 + 1] = -1.7 + Math.random() * 3.3;
-      epos[i * 3 + 2] = 0.7;
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      ecol[i * 3] = c.r; ecol[i * 3 + 1] = c.g; ecol[i * 3 + 2] = c.b;
-      emberParams[i * 3] = 0.55 + Math.random() * 1.15;
-      emberParams[i * 3 + 1] = Math.random() * Math.PI * 2;
-      emberParams[i * 3 + 2] = 0.1 + Math.random() * 0.3;
-    }
-    const egeo = new THREE.BufferGeometry();
-    egeo.setAttribute('position', new THREE.BufferAttribute(epos, 3));
-    egeo.setAttribute('color', new THREE.BufferAttribute(ecol, 3));
-    embers = new THREE.Points(egeo, new THREE.PointsMaterial({
-      size: 0.54, map: spriteTex, vertexColors: true, transparent: true, opacity: 1,
-      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
-    }));
-    scene.add(embers);
-  }
   if (entry.fx === 'fire') {
-    // 底部一排火舌：拉長的橙黃光暈上下竄動
     for (let i = 0; i < 9; i++) {
       const fm = new THREE.SpriteMaterial({
         color: new THREE.Color(i % 2 ? 0xff7a2f : 0xffb03d).multiplyScalar(2),
@@ -220,16 +344,10 @@ function buildScene(THREE: any, entry: FxEntry) {
 
   entry.scene = scene;
   entry.camera = camera;
-  entry.points = points;
-  entry.orbit = orbit;
+  entry.elements = elements;
   entry.bolt = bolt;
-  entry.glow = glow;
   entry.flash = flash;
-  entry.embers = embers;
-  entry.emberParams = emberParams;
   entry.flames = flames;
-  entry.params = params;
-  entry.orbitParams = oparams;
 }
 
 function regenBolt(entry: FxEntry) {
@@ -248,56 +366,40 @@ function regenBolt(entry: FxEntry) {
 }
 
 function stepEntry(entry: FxEntry, t: number, dt: number) {
-  const pos = entry.points.geometry.getAttribute('position');
-  const params = entry.params!;
-  const dir = RISE_FX.includes(entry.fx) ? 1 : FALL_FX.includes(entry.fx) ? -1 : 0.18;
-  const speedMul = FX_SPEED[entry.fx] ?? 1;
-  for (let i = 0; i < pos.count; i++) {
-    let y = pos.getY(i) + dir * params[i * 4] * speedMul * dt;
-    if (y > 1.75) y = -1.75;
-    if (y < -1.75) y = 1.75;
-    const x = pos.getX(i) + Math.sin(t * 1.6 + params[i * 4 + 1]) * params[i * 4 + 3] * dt;
-    pos.setXY(i, x > 1.3 ? -1.3 : x < -1.3 ? 1.3 : x, y);
-  }
-  pos.needsUpdate = true;
-
-  const opos = entry.orbit.geometry.getAttribute('position');
-  const op = entry.orbitParams!;
-  for (let i = 0; i < opos.count; i++) {
-    op[i * 3] += op[i * 3 + 1] * dt;
-    const a = op[i * 3];
-    const r = op[i * 3 + 2];
-    opos.setXYZ(i, Math.cos(a) * 1.06 * r, Math.sin(a) * 1.48 * r, Math.sin(a) * 0.9);
-  }
-  opos.needsUpdate = true;
-
-  if (entry.glow) {
-    const pulse = 0.82 + Math.sin(t * (entry.fx === 'fire' ? 7 : 2.4)) * 0.18
-      + Math.sin(t * 13.7) * (entry.fx === 'fire' ? 0.1 : 0.03);
-    entry.glow.material.opacity = (entry.fx === 'fire' ? 0.95 : 0.9) * pulse;
-    const gs = entry.fx === 'fire' ? 1 + Math.sin(t * 5.3) * 0.13 : 1;
-    entry.glow.scale.set(2.55 * gs, 1.7 * gs, 1);
-  }
-  if (entry.embers && entry.emberParams) {
-    const ep = entry.embers.geometry.getAttribute('position');
-    const prm = entry.emberParams;
-    const edir = FALL_FX.includes(entry.fx) ? -1 : 1;
-    for (let i = 0; i < ep.count; i++) {
-      let y = ep.getY(i) + edir * prm[i * 3] * (entry.fx === 'fire' ? 1 : FX_SPEED[entry.fx] ?? 1) * dt;
-      if (y > 1.75) y = -1.75;
-      if (y < -1.75) y = 1.75;
-      const x = ep.getX(i) + Math.sin(t * 3.2 + prm[i * 3 + 1]) * prm[i * 3 + 2] * dt;
-      ep.setXY(i, x > 1.25 ? -1.25 : x < -1.25 ? 1.25 : x, y);
+  const theme = FX_THEME[entry.fx];
+  entry.elements?.forEach((el) => {
+    const s = el.sprite;
+    s.material.rotation += el.spin * dt;
+    if (el.twinkle) {
+      const tw = 0.55 + 0.45 * Math.sin(t * el.twinkle + el.phase * 3);
+      s.material.opacity = 0.35 + 0.65 * tw;
+      const sc = el.baseScale * (0.82 + 0.3 * tw);
+      s.scale.set(sc, sc, 1);
     }
-    ep.needsUpdate = true;
-    entry.flames?.forEach((f: any) => {
-      const ph = f.userData.phase;
-      const flick = 0.75 + Math.sin(t * 9 + ph) * 0.22 + Math.sin(t * 17.3 + ph * 2.1) * 0.14;
-      f.scale.set(0.55 * (0.9 + flick * 0.2), 1.5 * flick, 1);
-      f.position.y = -1.85 + 0.75 * flick;
-      f.material.opacity = 0.65 + flick * 0.35;
-    });
-  }
+    if (el.kind === 'drift') {
+      let y = s.position.y + theme.dir * el.speed * dt;
+      if (y > 1.85) y = -1.85;
+      if (y < -1.85) y = 1.85;
+      const x = s.position.x + Math.sin(t * 1.7 + el.phase) * el.sway * dt;
+      s.position.set(x > 1.28 ? -1.28 : x < -1.28 ? 1.28 : x, y, s.position.z);
+    } else {
+      el.angle += el.orbitSpeed * dt;
+      const a = el.angle;
+      const depth = Math.sin(a); // 前景大而亮、背面小而暗
+      s.position.set(Math.cos(a) * 1.14, depth * 1.58, 0.45 + depth * 0.45);
+      const sc = el.baseScale * (0.72 + 0.42 * (depth * 0.5 + 0.5));
+      if (!el.twinkle) s.scale.set(sc, sc, 1);
+      s.material.opacity = 0.45 + 0.55 * (depth * 0.5 + 0.5);
+    }
+  });
+
+  entry.flames?.forEach((f: any) => {
+    const ph = f.userData.phase;
+    const flick = 0.75 + Math.sin(t * 9 + ph) * 0.22 + Math.sin(t * 17.3 + ph * 2.1) * 0.14;
+    f.scale.set(0.55 * (0.9 + flick * 0.2), 1.5 * flick, 1);
+    f.position.y = -1.85 + 0.75 * flick;
+    f.material.opacity = 0.65 + flick * 0.35;
+  });
 
   if (entry.bolt) {
     if (t > entry.nextBolt) {
@@ -310,7 +412,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
       entry.bolt.visible = false;
       if (entry.flash) entry.flash.material.opacity = 0;
     } else if (entry.flash) {
-      entry.flash.material.opacity *= 0.72; // 白光快速衰減
+      entry.flash.material.opacity *= 0.72;
     }
   }
 }
@@ -348,6 +450,7 @@ async function ensureThree() {
     renderer.setSize(380, 532);
     renderer.setClearColor(0x000000, 0);
     spriteTex = makeSprite(threeMod);
+    makeShapeTextures(threeMod);
     fxEntries.forEach((e) => { if (!e.scene) buildScene(threeMod, e); });
     kickLoop();
   } catch {
@@ -593,7 +696,7 @@ function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card
 
   const onPointer = (e: React.PointerEvent) => {
     const el = wrapRef.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || gyroListening || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.dataset.pointerActive = '1';
     const r = el.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * 100;
@@ -634,9 +737,12 @@ function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card
         <div className="rc-holo" aria-hidden="true" />
         <div className="rc-frame" aria-hidden="true" />
         <div className="rc-top">
-          <div className="rc-bp">
-            <small>BP</small>
-            <b>{power ?? '—'}</b>
+          <div className="rc-topleft">
+            <div className="rc-bp">
+              <small>BP</small>
+              <b>{power ?? '—'}</b>
+            </div>
+            <div className="rc-action"><small>ACTION</small> {card.action}</div>
           </div>
           <div className="rc-badges">
             <span className="rc-rarity">{card.rarity}</span>
@@ -644,7 +750,6 @@ function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card
             <span className="rc-fxchip">{FX_LABEL[card.fx]}{card.rarity === 'SSR' ? '・閃卡' : ''}</span>
           </div>
         </div>
-        <div className="rc-action"><small>ACTION</small> {card.action}</div>
         <div className="rc-bottom">
         <div className="rc-name"><h4>{card.name}</h4></div>
         <div className="rc-box">
@@ -692,7 +797,7 @@ function CardPreview({ card, fromRect, onClose }: {
     const dx = fromRect.left + fromRect.width / 2 - (r.left + r.width / 2);
     const dy = fromRect.top + fromRect.height / 2 - (r.top + r.height / 2);
     const s = fromRect.width / r.width;
-    setFromTransform(`translate(${dx}px, ${dy}px) scale(${s}) rotateY(75deg)`);
+    setFromTransform(`translate(${dx}px, ${dy}px) scale(${s}) rotateY(360deg)`);
     const raf = requestAnimationFrame(() =>
       requestAnimationFrame(() => setPhase('open')),
     );
@@ -702,7 +807,7 @@ function CardPreview({ card, fromRect, onClose }: {
 
   const close = () => {
     setPhase('exit');
-    window.setTimeout(onClose, 430);
+    window.setTimeout(onClose, 560);
   };
 
   useEffect(() => {
@@ -729,7 +834,7 @@ function CardPreview({ card, fromRect, onClose }: {
           opacity: fromTransform ? 1 : 0,
           transition: phase === 'enter' && !fromTransform
             ? 'none'
-            : 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease',
+            : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease',
         }}
         onClick={(e) => e.stopPropagation()}
       >
