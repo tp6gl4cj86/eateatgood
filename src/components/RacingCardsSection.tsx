@@ -321,6 +321,115 @@ function CardFxCanvas({ card }: { card: RacingCard }) {
   return <canvas ref={ref} className="rc-fxcanvas" width={380} height={532} aria-hidden="true" />;
 }
 
+
+/* ============================================================
+   手機陀螺儀傾斜：DeviceOrientationEvent beta/gamma 驅動卡片
+   3D 傾斜與閃膜光澤（手機沒有 hover）。iOS 需手勢授權
+   requestPermission；Android 直接監聽。啟用時第一筆姿態為
+   校正中心，角度 clamp + lerp 平滑；pointer hover/拖曳中的
+   卡片跳過不覆寫；prefers-reduced-motion 不啟用。
+   ============================================================ */
+
+const gyroCards = new Set<HTMLElement>();
+let gyroTarget = { rx: 0, ry: 0, px: 50, py: 50 };
+let gyroCurrent = { rx: 0, ry: 0, px: 50, py: 50 };
+let gyroBase: { beta: number; gamma: number } | null = null;
+let gyroRaf: number | null = null;
+let gyroListening = false;
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+function onDeviceOrientation(e: DeviceOrientationEvent) {
+  if (e.beta == null || e.gamma == null) return;
+  if (!gyroBase) gyroBase = { beta: e.beta, gamma: e.gamma };
+  let dBeta = e.beta - gyroBase.beta;
+  let dGamma = e.gamma - gyroBase.gamma;
+  // 橫向持機時交換軸向
+  const angle = (window.screen?.orientation?.angle ?? 0) % 360;
+  if (angle === 90) { const t = dBeta; dBeta = -dGamma; dGamma = t; }
+  else if (angle === 270 || angle === -90) { const t = dBeta; dBeta = dGamma; dGamma = -t; }
+  dBeta = clamp(dBeta, -28, 28);
+  dGamma = clamp(dGamma, -28, 28);
+  gyroTarget = {
+    rx: -dBeta * 0.38,
+    ry: dGamma * 0.38,
+    px: 50 + dGamma * 1.6,
+    py: 50 + dBeta * 1.6,
+  };
+}
+
+function gyroLoop() {
+  gyroRaf = requestAnimationFrame(gyroLoop);
+  const k = 0.09; // lerp 平滑，避免抖動
+  gyroCurrent = {
+    rx: gyroCurrent.rx + (gyroTarget.rx - gyroCurrent.rx) * k,
+    ry: gyroCurrent.ry + (gyroTarget.ry - gyroCurrent.ry) * k,
+    px: gyroCurrent.px + (gyroTarget.px - gyroCurrent.px) * k,
+    py: gyroCurrent.py + (gyroTarget.py - gyroCurrent.py) * k,
+  };
+  gyroCards.forEach((el) => {
+    if (el.dataset.pointerActive === '1') return; // hover/拖曳優先
+    el.style.setProperty('--px', gyroCurrent.px.toFixed(1));
+    el.style.setProperty('--py', gyroCurrent.py.toFixed(1));
+    el.style.setProperty('--rx', gyroCurrent.rx.toFixed(2) + 'deg');
+    el.style.setProperty('--ry', gyroCurrent.ry.toFixed(2) + 'deg');
+    el.style.setProperty('--o', '0.85');
+  });
+}
+
+function startGyro() {
+  if (gyroListening) return;
+  gyroBase = null; // 以啟用時姿態校正
+  gyroTarget = { rx: 0, ry: 0, px: 50, py: 50 };
+  gyroCurrent = { rx: 0, ry: 0, px: 50, py: 50 };
+  window.addEventListener('deviceorientation', onDeviceOrientation);
+  gyroListening = true;
+  if (gyroRaf == null) gyroRaf = requestAnimationFrame(gyroLoop);
+}
+
+function stopGyro() {
+  window.removeEventListener('deviceorientation', onDeviceOrientation);
+  gyroListening = false;
+  gyroBase = null;
+  if (gyroRaf != null) cancelAnimationFrame(gyroRaf);
+  gyroRaf = null;
+  gyroCards.forEach((el) => {
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--o', '0');
+  });
+}
+
+type GyroState = 'idle' | 'on' | 'denied' | 'unsupported';
+
+function useGyroTilt() {
+  const [state, setState] = useState<GyroState>('idle');
+  const supported =
+    typeof window !== 'undefined' &&
+    'DeviceOrientationEvent' in window &&
+    window.matchMedia('(pointer: coarse)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  useEffect(() => () => stopGyro(), []); // 離開分頁移除監聽
+
+  const toggle = async () => {
+    if (state === 'on') { stopGyro(); setState('idle'); return; }
+    try {
+      const DOE = window.DeviceOrientationEvent as any;
+      if (typeof DOE?.requestPermission === 'function') {
+        const res = await DOE.requestPermission(); // iOS Safari 手勢授權
+        if (res !== 'granted') { setState('denied'); return; }
+      }
+      startGyro();
+      setState('on');
+    } catch {
+      setState('denied'); // 靜默退回觸控拖曳
+    }
+  };
+
+  return { state, supported, toggle };
+}
+
 /* ================= 卡片 ================= */
 
 function stars(place: number | null): string {
@@ -332,12 +441,19 @@ function stars(place: number | null): string {
 
 function RacingCardView({ card }: { card: RacingCard }) {
   const wrapRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    gyroCards.add(el);
+    return () => { gyroCards.delete(el); };
+  }, []);
   const power = cardPower(card);
   const color = FX_COLOR[card.fx];
 
   const onPointer = (e: React.PointerEvent) => {
     const el = wrapRef.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.dataset.pointerActive = '1';
     const r = el.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * 100;
     const py = ((e.clientY - r.top) / r.height) * 100;
@@ -350,6 +466,8 @@ function RacingCardView({ card }: { card: RacingCard }) {
   const onLeave = () => {
     const el = wrapRef.current;
     if (!el) return;
+    delete el.dataset.pointerActive;
+    if (gyroListening) return; // 陀螺儀接手，不歸零
     el.style.setProperty('--rx', '0deg');
     el.style.setProperty('--ry', '0deg');
     el.style.setProperty('--o', '0');
@@ -419,6 +537,7 @@ const SORTS: Array<{ id: SortKey; label: string }> = [
 ];
 
 export function RacingCardsSection() {
+  const gyro = useGyroTilt();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<SortKey>('power');
 
@@ -459,6 +578,19 @@ export function RacingCardsSection() {
             {f.label}
           </button>
         ))}
+        {gyro.supported && (
+          <>
+            <span className="rc-controls-sep" aria-hidden="true" />
+            <button
+              type="button"
+              aria-pressed={gyro.state === 'on'}
+              className={`rc-btn rc-btn-gyro${gyro.state === 'on' ? ' rc-btn-on' : ''}`}
+              onClick={() => void gyro.toggle()}
+            >
+              {gyro.state === 'on' ? '陀螺儀開啟中' : gyro.state === 'denied' ? '陀螺儀未授權' : '開啟陀螺儀'}
+            </button>
+          </>
+        )}
         <span className="rc-controls-sep" aria-hidden="true" />
         {SORTS.map((s) => (
           <button
@@ -473,7 +605,7 @@ export function RacingCardsSection() {
         ))}
       </div>
 
-      <div className="rc-grid">
+      <div className={`rc-grid${gyro.state === 'on' ? ' rc-gyro-on' : ''}`}>
         {cards.map((c) => (
           <RacingCardView key={c.id} card={c} />
         ))}

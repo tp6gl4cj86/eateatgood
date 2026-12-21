@@ -193,3 +193,7 @@
   .rc-tilt { transition: none; transform: none; }
   .rc-cssfx i { animation: none; opacity: 0; }
 }
+
+/* 陀螺儀模式：傾斜由 JS lerp 平滑，CSS transition 縮短避免拖尾 */
+.rc-gyro-on .rc-tilt { transition: transform 0.05s linear; }
+.rc-btn-gyro { font-size: 13px; padding: 8px 16px; min-height: 40px; }
