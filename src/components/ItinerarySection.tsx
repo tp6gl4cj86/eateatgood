@@ -9,7 +9,7 @@ import {
   TrainFront,
   Users,
 } from 'lucide-react';
-import { Suspense, lazy, useState } from 'react';
+import { useState } from 'react';
 import { useSeenOnce } from '../hooks/useReveal';
 import { CATEGORY_COLORS } from '../data/dayVisuals';
 import {
@@ -21,7 +21,6 @@ import {
   DailyForecastItem,
   TemperatureUnit,
 } from '../hooks/useKyushuWeather';
-const RacingCardsSection = lazy(() => import('./RacingCardsSection').then(m => ({ default: m.RacingCardsSection })));
 
 interface ItinerarySectionProps {
   selectedDay: number | 'all';
@@ -31,6 +30,7 @@ interface ItinerarySectionProps {
   forecast: DailyForecastItem[];
   unit: TemperatureUnit;
   onChangeUnit: (unit: TemperatureUnit) => void;
+  onOpenRacing?: () => void;
 }
 
 const CATEGORY_FILTERS: Array<{ id: ActivityCategory | 'all'; label: string }> = [
@@ -65,6 +65,7 @@ export function ItinerarySection({
   onSelectDay,
   completedBlocks,
   onToggleBlock,
+  onOpenRacing,
 }: ItinerarySectionProps) {
   const [categoryFilter, setCategoryFilter] = useState<ActivityCategory | 'all'>('all');
   const [highlight1900, setHighlight1900] = useState(false);
@@ -444,8 +445,16 @@ export function ItinerarySection({
                     )}
                   </div>
                 </div>
-                {/* Day 5（2027/02/27 小倉賽馬場）專屬：賽馬攻略卡片 */}
-                {day.dayNumber === 5 && (<Suspense fallback={null}><RacingCardsSection /></Suspense>)}
+                {/* Day 5 入口：賽馬卡片已移到專屬賽馬分頁 */}
+                {day.dayNumber === 5 && onOpenRacing && (
+                  <button
+                    type="button"
+                    onClick={onOpenRacing}
+                    className="game-chip mt-6 w-full inline-flex items-center justify-center gap-2 px-5 min-h-[52px] bg-gradient-to-r from-[#7C6CFF] to-[#FF7A59] text-white font-semibold text-[16px] md:text-sm cursor-pointer shadow-[0_8px_24px_rgba(255,122,89,0.4)]"
+                  >
+                    SIDE QUEST · 前往賽馬專區看攻略卡片
+                  </button>
+                )}
               </article>
             );
           })}

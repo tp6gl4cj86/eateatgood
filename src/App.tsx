@@ -5,11 +5,13 @@ import {
   Check,
   Copy,
   ExternalLink,
+  BedDouble,
   Luggage,
   MapPin,
   Plane,
+  Trophy,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ItineraryTabIcon,
   OverviewTabIcon,
@@ -18,6 +20,11 @@ import {
 import { CurrencyConverterSection } from './components/CurrencyConverterSection';
 import { HeroWeatherWidget } from './components/HeroWeatherWidget';
 import { ItinerarySection } from './components/ItinerarySection';
+import { StaySection } from './components/StaySection';
+
+const RacingCardsSection = lazy(() =>
+  import('./components/RacingCardsSection').then((m) => ({ default: m.RacingCardsSection }))
+);
 import { KyushuRailMap } from './components/KyushuRailMap';
 import { LogisticsSection } from './components/LogisticsSection';
 import {
@@ -51,6 +58,8 @@ type ActiveTab =
   | { type: 'rail-map' }
   | { type: 'logistics' }
   | { type: 'currency' }
+  | { type: 'racing' }
+  | { type: 'stay' }
   | { type: 'day'; day: number | 'all' };
 
 interface PersistedState {
@@ -317,6 +326,13 @@ export default function App() {
     `${TRIP_OVERVIEW.hotel.name} ${TRIP_OVERVIEW.hotel.addressJp}`
   )}`;
 
+  const totalBlocks = DAYS_ITINERARY.reduce((n, d) => n + d.blocks.length, 0);
+  const doneBlocks = DAYS_ITINERARY.reduce(
+    (n, d) => n + d.blocks.filter((b) => state.completedBlocks[b.id]).length,
+    0
+  );
+  const questPct = totalBlocks ? Math.round((doneBlocks / totalBlocks) * 100) : 0;
+
   const totalPackingCount = INITIAL_PACKING_ITEMS.length + state.customPacking.length;
   const packedCount = [...INITIAL_PACKING_ITEMS, ...state.customPacking].filter(
     (item) => state.checkedPacking[item.id]
@@ -389,7 +405,33 @@ export default function App() {
               />
               <span>每日行程</span>
             </button>
-                                  </nav>
+            <button
+              type="button"
+              onClick={() => handleOpenTab({ type: 'racing' })}
+              aria-current={activeTab.type === 'racing' ? 'page' : undefined}
+              className={`game-chip inline-flex items-center gap-1.5 px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab.type === 'racing'
+                  ? 'bg-[#F7D774] text-[#1C1917] font-semibold'
+                  : 'bg-white/5 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <Trophy className="w-[17px] h-[17px] shrink-0" aria-hidden="true" />
+              <span>賽馬專區</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpenTab({ type: 'stay' })}
+              aria-current={activeTab.type === 'stay' ? 'page' : undefined}
+              className={`game-chip inline-flex items-center gap-1.5 px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab.type === 'stay'
+                  ? 'bg-[#F7D774] text-[#1C1917] font-semibold'
+                  : 'bg-white/5 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <BedDouble className="w-[17px] h-[17px] shrink-0" aria-hidden="true" />
+              <span>住宿紀錄點</span>
+            </button>
+          </nav>
 
           {/* Zone 3: 1 Primary Action (Taxi Show Card) */}
           <div className="flex items-center shrink-0">
@@ -426,7 +468,7 @@ export default function App() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleJumpToDay(day.dayNumber)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium rounded-2xl transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`game-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-[36px] text-[15px] md:text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'pill-gradient text-white shadow-lg'
                     : 'text-[#C9C2B4] bg-white/5 hover:bg-white/10 hover:text-white'
@@ -491,6 +533,16 @@ export default function App() {
                     <p className="mt-4 md:mt-5 text-[17px] md:text-[16px] text-white/85 leading-[1.9] max-w-[54ch]">
                       以博多為圓心連住五晚，持 JR 北九州 5 日券放射暢遊門司港、小倉、由布院與熊本。
                     </p>
+
+                    <div className="mt-5 max-w-[54ch]">
+                      <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.18em] text-white/70 mb-1.5">
+                        <span>MAIN QUEST · 主線任務進度</span>
+                        <span className="tabular-nums">{doneBlocks}/{totalBlocks} · {questPct}%</span>
+                      </div>
+                      <div className="xp-track" role="progressbar" aria-valuenow={questPct} aria-valuemin={0} aria-valuemax={100} aria-label="行程打卡進度">
+                        <div className="xp-fill" style={{ width: `${questPct}%` }} />
+                      </div>
+                    </div>
 
                     {/* 4-Member Travel Crew Roster */}
                     <div className="mt-6 pt-5 border-t border-white/15 hidden md:block">
@@ -835,6 +887,7 @@ export default function App() {
             forecast={forecast}
             unit={tempUnit}
             onChangeUnit={setTempUnit}
+            onOpenRacing={() => handleOpenTab({ type: 'racing' })}
           />
         )}
 
@@ -866,6 +919,27 @@ export default function App() {
             onChangeRate={setJpyToTwdRate}
           />
         )}
+
+        {/* TAB 6: Racing zone (lazy; Three.js loads only here) */}
+        {activeTab.type === 'racing' && (
+          <section aria-label="賽馬專區" className="py-8 md:py-14 anim-tab-enter">
+            <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10">
+              <p className="quest-tag inline-block px-3 py-1 text-[11px] md:text-xs text-[#F7D774] mb-3">
+                SIDE QUEST · 支線任務
+              </p>
+              <h2 className="font-serif text-3xl md:text-4xl font-semibold gold-text">賽馬專區</h2>
+              <p className="mt-2 text-[16px] md:text-sm text-[#C9C2B4]">
+                Day 5（2027/02/27）小倉賽馬場攻略卡片，認識角色怎麼打。
+              </p>
+              <Suspense fallback={<p className="mt-8 text-[#9A9384]">載入賽馬卡片中…</p>}>
+                <RacingCardsSection />
+              </Suspense>
+            </div>
+          </section>
+        )}
+
+        {/* TAB 7: Stay / save point */}
+        {activeTab.type === 'stay' && <StaySection onJumpToDay={handleJumpToDay} />}
       </main>
 
       {/* Quiet Editorial Footer (extra bottom padding on mobile for fixed thumb tab bar) */}
@@ -911,7 +985,7 @@ export default function App() {
         aria-label="手機底部主導覽"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0E1626]/95 backdrop-blur-md border-t border-white/10 rounded-t-[28px] shadow-[0_-4px_24px_rgba(0,0,0,0.5)] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-3 h-[68px] px-1.5">
+        <div className="grid grid-cols-5 h-[68px] px-1.5">
           {(
             [
               {
@@ -935,6 +1009,20 @@ export default function App() {
                 onClick: () => handleOpenTab({ type: 'rail-map' }),
                 Icon: RailMapTabIcon,
               },
+              {
+                key: 'racing',
+                label: '賽馬',
+                active: activeTab.type === 'racing',
+                onClick: () => handleOpenTab({ type: 'racing' }),
+                Icon: Trophy,
+              },
+              {
+                key: 'stay',
+                label: '住宿',
+                active: activeTab.type === 'stay',
+                onClick: () => handleOpenTab({ type: 'stay' }),
+                Icon: BedDouble,
+              },
                                         ] as const
           ).map(({ key, label, active, onClick, Icon }) => (
             <button
@@ -942,25 +1030,21 @@ export default function App() {
               type="button"
               onClick={onClick}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-2xl cursor-pointer transition-colors active:scale-[0.96] ${
-                active ? 'text-[#F7D774]' : 'text-[#9A9384] hover:text-white'
+              className={`game-tab flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                active ? 'is-active' : 'text-[#9A9384] hover:text-white'
               }`}
             >
-              <span
-                className={`inline-flex items-center justify-center px-3.5 py-1 rounded-full transition-colors duration-150 ${
-                  active ? 'pill-gradient text-white shadow-md' : 'bg-transparent'
-                }`}
-              >
+              <span className="inline-flex items-center justify-center px-2 py-0.5">
                 <Icon
-                  filled={active}
+                  {...('filled' in Icon ? { filled: active } : {})}
                   className={`w-[22px] h-[22px] transition-transform duration-150 ${
-                    active ? 'scale-[1.06]' : 'scale-100'
+                    active ? 'scale-[1.1]' : 'scale-100'
                   }`}
                 />
               </span>
               <span
                 className={`text-[11px] whitespace-nowrap leading-tight ${
-                  active ? 'font-bold text-[#F7D774]' : 'font-medium'
+                  active ? 'font-bold' : 'font-medium'
                 }`}
               >
                 {label}
