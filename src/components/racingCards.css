@@ -48,6 +48,7 @@
   position: relative;
   aspect-ratio: 5 / 7;
   perspective: 900px;
+  container-type: inline-size;
 }
 .rc-tilt {
   position: absolute;
@@ -162,7 +163,8 @@
 }
 .rc-name { padding: 0 4px; }
 .rc-name h4 {
-  margin: 0; color: #fff; font-size: clamp(17px, 4.6vw, 23px); font-weight: 800;
+  margin: 0; color: #fff; font-size: min(23px, 10.5cqw); font-weight: 800;
+  white-space: nowrap;
   text-shadow: 0 2px 10px rgba(0,0,0,0.9); letter-spacing: 0.02em;
 }
 
@@ -287,7 +289,7 @@
 .rc-preview-front .rc-rarity { font-size: 14px; padding: 3px 10px; }
 .rc-preview-front .rc-stars { font-size: 16px; }
 .rc-preview-front .rc-fxchip { font-size: 14px; padding: 3px 11px; }
-.rc-preview-front .rc-name h4 { font-size: clamp(26px, 7vw, 34px); }
+.rc-preview-front .rc-name h4 { font-size: min(34px, 10.5cqw); }
 .rc-preview-front .rc-box { padding: 13px 15px 11px; border-radius: 16px; }
 .rc-preview-front .rc-jockey { font-size: 16px; margin-bottom: 8px; }
 .rc-preview-front .rc-meta { font-size: 16px; }
