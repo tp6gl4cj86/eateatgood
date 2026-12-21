@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   FX_COLOR,
@@ -417,7 +417,7 @@ function buildScene(THREE: any, entry: FxEntry) {
       rotation: Math.random() * Math.PI * 2,
     });
     const sprite = new THREE.Sprite(mat);
-    const baseScale = rand(theme.size[0], theme.size[1]) * (kind === 'orbit' ? 1.18 : 1);
+    const baseScale = rand(theme.size[0], theme.size[1]) * 0.62 * (kind === 'orbit' ? 1.12 : 1);
     sprite.scale.set(baseScale, baseScale, 1);
     if (kind === 'drift') {
       sprite.position.set(rand(-1.12, 1.12), rand(-1.72, 1.72), rand(0.25, 0.75));
@@ -426,13 +426,13 @@ function buildScene(THREE: any, entry: FxEntry) {
     elements.push({
       sprite,
       kind,
-      speed: rand(theme.speed[0], theme.speed[1]),
+      speed: rand(theme.speed[0], theme.speed[1]) * 0.52,
       phase: Math.random() * Math.PI * 2,
       sway: theme.sway * rand(0.6, 1.3),
-      spin: theme.spin * rand(-1, 1),
+      spin: theme.spin * 0.6 * rand(-1, 1),
       baseScale,
       angle: (i / Math.max(1, total)) * Math.PI * 2 + rand(-0.2, 0.2),
-      orbitSpeed: rand(0.5, 0.95) * (entry.fx === 'bolt' || entry.fx === 'psychic' ? 1.5 : 1),
+      orbitSpeed: rand(0.3, 0.55) * (entry.fx === 'bolt' || entry.fx === 'psychic' ? 1.45 : 1),
       twinkle: theme.twinkle ? rand(2.2, 4.5) : 0,
     });
   };
@@ -531,14 +531,29 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
       if (y < -1.85) y = 1.85;
       const x = s.position.x + Math.sin(t * 1.7 + el.phase) * el.sway * dt;
       s.position.set(x > 1.28 ? -1.28 : x < -1.28 ? 1.28 : x, y, s.position.z);
+      const dz = Math.sin(t * 0.45 + el.phase * 2.3); // 前後推移
+      if (!el.twinkle) {
+        const sc = el.baseScale * (0.78 + 0.38 * dz);
+        s.scale.set(sc, sc, 1);
+        s.material.opacity = 0.62 + 0.38 * (dz * 0.5 + 0.5);
+      }
     } else {
       el.angle += el.orbitSpeed * dt;
       const a = el.angle;
-      const depth = Math.sin(a); // 前景大而亮、背面小而暗
-      s.position.set(Math.cos(a) * 1.14, depth * 1.58, 0.45 + depth * 0.45);
-      const sc = el.baseScale * (0.72 + 0.42 * (depth * 0.5 + 0.5));
+      const depth = Math.sin(a); // >0 卡片前方、<0 繞到卡片後面
+      const x = Math.cos(a) * 1.14;
+      const y = depth * 1.58;
+      s.position.set(x, y, 0.45 + depth * 0.45);
+      const sc = el.baseScale * (0.58 + 0.58 * (depth * 0.5 + 0.5));
       if (!el.twinkle) s.scale.set(sc, sc, 1);
-      s.material.opacity = 0.45 + 0.55 * (depth * 0.5 + 0.5);
+      // 後半圈被卡面遮擋：進入卡片輪廓內就淡出，繞出邊緣再出現
+      let occ = 1;
+      if (depth < 0) {
+        const dx = Math.max(Math.abs(x) - 1.07, 0);
+        const dy = Math.max(Math.abs(y) - 1.52, 0);
+        occ = Math.min(1, Math.hypot(dx, dy) / 0.22);
+      }
+      s.material.opacity = (0.4 + 0.6 * (depth * 0.5 + 0.5)) * occ;
     }
   });
 
@@ -929,34 +944,54 @@ function CardPreview({ card, fromRect, onClose }: {
   fromRect: DOMRect;
   onClose: () => void;
 }) {
+  const overlayRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [fromTransform, setFromTransform] = useState('');
-  const [phase, setPhase] = useState<'enter' | 'open' | 'exit'>('enter');
+  const fromTransformRef = useRef('');
+  const closingRef = useRef(false);
 
-  useEffect(() => {
+  /* FLIP：掛載當幀（paint 前）先把預覽卡放到原卡位置、縮到原卡
+     大小並轉一整圈，下一幀才啟用 transition 旋轉放大到中央，
+     看起來就是原卡飛出來旋轉展開，而不是淡入。 */
+  useLayoutEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prevOverflow; };
-  }, []);
-
-  useEffect(() => {
     const el = wrapRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const dx = fromRect.left + fromRect.width / 2 - (r.left + r.width / 2);
-    const dy = fromRect.top + fromRect.height / 2 - (r.top + r.height / 2);
-    const s = fromRect.width / r.width;
-    setFromTransform(`translate(${dx}px, ${dy}px) scale(${s}) rotateY(360deg)`);
-    const raf = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setPhase('open')),
-    );
-    return () => cancelAnimationFrame(raf);
+    const overlay = overlayRef.current;
+    let raf = 0;
+    if (el && overlay) {
+      const r = el.getBoundingClientRect();
+      const dx = fromRect.left + fromRect.width / 2 - (r.left + r.width / 2);
+      const dy = fromRect.top + fromRect.height / 2 - (r.top + r.height / 2);
+      const s = fromRect.width / r.width;
+      fromTransformRef.current = `translate(${dx}px, ${dy}px) scale(${s}) rotateY(360deg)`;
+      el.style.transition = 'none';
+      el.style.transform = fromTransformRef.current;
+      overlay.style.opacity = '0';
+      void el.offsetWidth; // 強制 reflow，確保起始狀態先成立
+      raf = requestAnimationFrame(() => {
+        el.style.transition = 'transform 0.78s cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'none';
+        overlay.style.opacity = '1';
+      });
+    }
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      cancelAnimationFrame(raf);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const close = () => {
-    setPhase('exit');
-    window.setTimeout(onClose, 560);
+    if (closingRef.current) return;
+    closingRef.current = true;
+    const el = wrapRef.current;
+    const overlay = overlayRef.current;
+    if (el && overlay) {
+      el.style.transition = 'transform 0.62s cubic-bezier(0.55, 0, 0.55, 0.2)';
+      el.style.transform = fromTransformRef.current;
+      overlay.style.opacity = '0';
+    }
+    window.setTimeout(onClose, 640);
   };
 
   useEffect(() => {
@@ -968,26 +1003,28 @@ function CardPreview({ card, fromRect, onClose }: {
 
   return createPortal(
     <div
+      ref={overlayRef}
       className="rc-preview-overlay"
       role="dialog"
       aria-modal="true"
       aria-label={`${card.name} 全螢幕預覽`}
-      style={{ opacity: phase === 'open' ? 1 : 0 }}
       onClick={close}
     >
       <div
         ref={wrapRef}
         className="rc-preview-card"
-        style={{
-          transform: phase === 'open' ? 'none' : fromTransform,
-          opacity: fromTransform ? 1 : 0,
-          transition: phase === 'enter' && !fromTransform
-            ? 'none'
-            : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease',
-        }}
         onClick={(e) => e.stopPropagation()}
       >
-        <RacingCardView card={card} />
+        <div className="rc-preview-face rc-preview-front">
+          <RacingCardView card={card} />
+        </div>
+        <div className="rc-preview-face rc-preview-back" aria-hidden="true">
+          <div className="rc-cardback">
+            <p className="rc-cardback-brand">FAKER TRAVEL</p>
+            <p className="rc-cardback-emblem">✦</p>
+            <p className="rc-cardback-sub">KOKURA RACING · 2027</p>
+          </div>
+        </div>
       </div>
       <button type="button" className="rc-btn rc-preview-close" onClick={close} aria-label="關閉預覽">
         ✕ 關閉
