@@ -364,3 +364,6 @@
 @media (min-width: 768px) {
   .rc-gyro-reset { bottom: 24px; }
 }
+
+/* 文字層永遠在人物突出層之上 */
+.rc-top, .rc-bottom { z-index: 7; }
