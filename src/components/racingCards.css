@@ -72,22 +72,24 @@
   inset: -11% -13%;
   width: 126%; height: 122%;
   pointer-events: none;
-  z-index: 3;
+  z-index: 4;
 }
-.rc-cssfx { position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 3; }
+.rc-cssfx { position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 4; }
 .rc-cssfx i {
-  position: absolute; bottom: -6px; width: 6px; height: 6px; border-radius: 50%;
+  position: absolute; bottom: -6px; width: 11px; height: 11px; border-radius: 50%;
   opacity: 0; animation: rc-rise 3.2s linear infinite;
+  box-shadow: 0 0 14px 4px currentColor, 0 0 30px 8px currentColor;
+  mix-blend-mode: screen;
 }
 @keyframes rc-rise {
   0% { transform: translateY(0); opacity: 0; }
-  15% { opacity: 0.9; }
-  100% { transform: translateY(-46vh); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-380px) scale(0.6); opacity: 0; }
 }
 
 /* 閃膜：屬性色澤 + 游標光斑 */
 .rc-holo {
-  position: absolute; inset: 0; border-radius: 16px; z-index: 4; pointer-events: none;
+  position: absolute; inset: 0; border-radius: 16px; z-index: 3; pointer-events: none;
   background:
     radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
       color-mix(in srgb, var(--fxc) 55%, white) 0%, transparent 46%),

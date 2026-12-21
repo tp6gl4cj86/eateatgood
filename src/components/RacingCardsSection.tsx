@@ -28,6 +28,8 @@ interface FxEntry {
   points?: any;
   orbit?: any;
   bolt?: any;
+  glow?: any;
+  flash?: any;
   params?: Float32Array;
   orbitParams?: Float32Array;
   nextBolt: number;
@@ -52,7 +54,8 @@ function makeSprite(THREE: any) {
   const g = c.getContext('2d')!;
   const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   grad.addColorStop(0, 'rgba(255,255,255,1)');
-  grad.addColorStop(0.35, 'rgba(255,255,255,0.65)');
+  grad.addColorStop(0.25, 'rgba(255,255,255,0.95)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,0.45)');
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 64, 64);
@@ -63,10 +66,10 @@ function buildScene(THREE: any, entry: FxEntry) {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1.35, 1.35, 1.85, -1.85, 0.1, 10);
   camera.position.z = 5;
-  const color = new THREE.Color(entry.color);
+  const color = new THREE.Color(entry.color).lerp(new THREE.Color(0xffffff), 0.28).multiplyScalar(1.7);
 
   // 卡面內粒子
-  const N = entry.fx === 'fire' ? 150 : 90;
+  const N = entry.fx === 'fire' ? 280 : entry.fx === 'bolt' ? 190 : 170;
   const pos = new Float32Array(N * 3);
   const params = new Float32Array(N * 4); // speed, driftPhase, sizeSeed, sway
   for (let i = 0; i < N; i++) {
@@ -81,15 +84,15 @@ function buildScene(THREE: any, entry: FxEntry) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const mat = new THREE.PointsMaterial({
-    color, size: entry.fx === 'dark' ? 0.34 : 0.11, map: spriteTex,
-    transparent: true, opacity: entry.fx === 'dark' ? 0.32 : 0.9,
+    color, size: entry.fx === 'dark' ? 0.55 : entry.fx === 'fire' ? 0.38 : 0.3, map: spriteTex,
+    transparent: true, opacity: entry.fx === 'dark' ? 0.55 : 1,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
   });
   const points = new THREE.Points(geo, mat);
   scene.add(points);
 
   // 環繞卡片的軌道粒子（前景大顆、背面被卡面遮擋的景深感由 z 與透明度營造）
-  const M = 26;
+  const M = 46;
   const opos = new Float32Array(M * 3);
   const oparams = new Float32Array(M * 3); // angle, speed, radiusJitter
   for (let i = 0; i < M; i++) {
@@ -100,23 +103,52 @@ function buildScene(THREE: any, entry: FxEntry) {
   const ogeo = new THREE.BufferGeometry();
   ogeo.setAttribute('position', new THREE.BufferAttribute(opos, 3));
   const omat = new THREE.PointsMaterial({
-    color, size: 0.16, map: spriteTex, transparent: true, opacity: 0.85,
+    color, size: 0.44, map: spriteTex, transparent: true, opacity: 1,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
   });
   const orbit = new THREE.Points(ogeo, omat);
   scene.add(orbit);
 
+  // 底部屬性光暈（火屬性最強、脈動；其他屬性淡淡襯底）
+  const glowMat = new THREE.SpriteMaterial({
+    color: entry.fx === 'fire' ? new THREE.Color(0xff5a1f).multiplyScalar(1.8) : color,
+    map: spriteTex, transparent: true,
+    opacity: entry.fx === 'fire' ? 0.95 : 0.4,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const glow = new THREE.Sprite(glowMat);
+  glow.position.set(0, -1.55, 0.2);
+  glow.scale.set(3.1, 1.9, 1);
+  scene.add(glow);
+
   // 電屬性：鋸齒閃電
   let bolt: any = null;
+  let flash: any = null;
   if (entry.fx === 'bolt') {
-    const bgeo = new THREE.BufferGeometry();
-    bgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 3), 3));
-    bolt = new THREE.Line(
-      bgeo,
-      new THREE.LineBasicMaterial({ color: 0xfff6c9, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending }),
-    );
+    // LineBasicMaterial 線寬固定 1px，用多條平行偏移線疊出粗電弧
+    bolt = new THREE.Group();
+    for (let k = -3; k <= 3; k++) {
+      const bgeo = new THREE.BufferGeometry();
+      bgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(11 * 3), 3));
+      const line = new THREE.Line(
+        bgeo,
+        new THREE.LineBasicMaterial({
+          color: k === 0 ? 0xffffff : 0xffd83d, transparent: true,
+          opacity: k === 0 ? 1 : 0.75, blending: THREE.AdditiveBlending,
+        }),
+      );
+      line.position.x = k * 0.022;
+      bolt.add(line);
+    }
     bolt.visible = false;
     scene.add(bolt);
+    flash = new THREE.Sprite(new THREE.SpriteMaterial({
+      color: new THREE.Color(0xfff2b0).multiplyScalar(2), map: spriteTex,
+      transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    flash.position.set(0, 0.4, 0.5);
+    flash.scale.set(3.4, 4.2, 1);
+    scene.add(flash);
   }
 
   entry.scene = scene;
@@ -124,26 +156,32 @@ function buildScene(THREE: any, entry: FxEntry) {
   entry.points = points;
   entry.orbit = orbit;
   entry.bolt = bolt;
+  entry.glow = glow;
+  entry.flash = flash;
   entry.params = params;
   entry.orbitParams = oparams;
 }
 
 function regenBolt(entry: FxEntry) {
-  const attr = entry.bolt.geometry.getAttribute('position');
-  let x = (Math.random() * 2 - 1) * 0.7;
-  for (let i = 0; i < 9; i++) {
-    const y = 1.75 - (i / 8) * 3.1;
-    x += (Math.random() * 2 - 1) * 0.34;
-    attr.setXYZ(i, x, y, 0.8);
+  const pts: Array<[number, number]> = [];
+  let x = (Math.random() * 2 - 1) * 0.65;
+  for (let i = 0; i < 11; i++) {
+    const y = 1.85 - (i / 10) * 3.4;
+    x += (Math.random() * 2 - 1) * 0.42;
+    pts.push([x, y]);
   }
-  attr.needsUpdate = true;
+  entry.bolt.children.forEach((line: any) => {
+    const attr = line.geometry.getAttribute('position');
+    pts.forEach(([px, py], i) => attr.setXYZ(i, px, py, 0.8));
+    attr.needsUpdate = true;
+  });
 }
 
 function stepEntry(entry: FxEntry, t: number, dt: number) {
   const pos = entry.points.geometry.getAttribute('position');
   const params = entry.params!;
   const dir = RISE_FX.includes(entry.fx) ? 1 : FALL_FX.includes(entry.fx) ? -1 : 0.18;
-  const speedMul = entry.fx === 'fire' ? 1.5 : entry.fx === 'bolt' ? 0.7 : 1;
+  const speedMul = entry.fx === 'fire' ? 2.1 : entry.fx === 'bolt' ? 0.7 : 1;
   for (let i = 0; i < pos.count; i++) {
     let y = pos.getY(i) + dir * params[i * 4] * speedMul * dt;
     if (y > 1.75) y = -1.75;
@@ -163,14 +201,25 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
   }
   opos.needsUpdate = true;
 
+  if (entry.glow) {
+    const pulse = 0.82 + Math.sin(t * (entry.fx === 'fire' ? 7 : 2.4)) * 0.18
+      + Math.sin(t * 13.7) * (entry.fx === 'fire' ? 0.1 : 0.03);
+    entry.glow.material.opacity = (entry.fx === 'fire' ? 0.95 : 0.4) * pulse;
+    const gs = entry.fx === 'fire' ? 1 + Math.sin(t * 5.3) * 0.13 : 1;
+    entry.glow.scale.set(3.1 * gs, 1.9 * gs, 1);
+  }
   if (entry.bolt) {
     if (t > entry.nextBolt) {
       regenBolt(entry);
       entry.bolt.visible = true;
-      entry.boltUntil = t + 0.14;
-      entry.nextBolt = t + 1.6 + Math.random() * 2.2;
+      entry.boltUntil = t + 0.24;
+      entry.nextBolt = t + 1.1 + Math.random() * 1.7;
+      if (entry.flash) entry.flash.material.opacity = 0.85;
     } else if (t > entry.boltUntil) {
       entry.bolt.visible = false;
+      if (entry.flash) entry.flash.material.opacity = 0;
+    } else if (entry.flash) {
+      entry.flash.material.opacity *= 0.72; // 白光快速衰減
     }
   }
 }
@@ -205,7 +254,7 @@ async function ensureThree() {
   try {
     threeMod = await import('three');
     renderer = new threeMod.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true });
-    renderer.setSize(300, 420);
+    renderer.setSize(380, 532);
     renderer.setClearColor(0x000000, 0);
     spriteTex = makeSprite(threeMod);
     fxEntries.forEach((e) => { if (!e.scene) buildScene(threeMod, e); });
@@ -252,20 +301,24 @@ function CardFxCanvas({ card }: { card: RacingCard }) {
     // CSS 退回粒子
     return (
       <div className="rc-cssfx" aria-hidden="true">
-        {Array.from({ length: 14 }, (_, i) => (
+        {Array.from({ length: 30 }, (_, i) => (
           <i
             key={i}
             style={{
               left: `${(i * 41 + 13) % 94}%`,
+              width: `${8 + (i % 4) * 3}px`,
+              height: `${8 + (i % 4) * 3}px`,
               animationDelay: `${-((i * 37) % 30) / 10}s`,
+              animationDuration: `${2.2 + (i % 5) * 0.45}s`,
               background: FX_COLOR[card.fx],
+              color: FX_COLOR[card.fx],
             }}
           />
         ))}
       </div>
     );
   }
-  return <canvas ref={ref} className="rc-fxcanvas" width={300} height={420} aria-hidden="true" />;
+  return <canvas ref={ref} className="rc-fxcanvas" width={380} height={532} aria-hidden="true" />;
 }
 
 /* ================= 卡片 ================= */
