@@ -41,6 +41,7 @@ interface FxEntry {
   camera?: any;
   elements?: FxElement[];
   shaderMat?: any;
+  intensityMul?: number;
   bolt?: any;
   flash?: any;
   flames?: any[];
@@ -381,7 +382,7 @@ function buildShaderLayer(THREE: any, entry: FxEntry) {
       uTime: { value: Math.random() * 40 },
       uColor: { value: new THREE.Color(entry.color) },
       uMode: { value: cfg.mode },
-      uIntensity: { value: cfg.intensity * 0.68 },
+      uIntensity: { value: cfg.intensity * 0.68 * (entry.intensityMul ?? 1) },
       uSpeed: { value: cfg.speed },
     },
     transparent: true,
@@ -623,7 +624,7 @@ async function ensureThree() {
   }
 }
 
-function CardFxCanvas({ card }: { card: RacingCard }) {
+function CardFxCanvas({ card, intensityMul = 1 }: { card: RacingCard; intensityMul?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(webglFailed);
 
@@ -635,7 +636,7 @@ function CardFxCanvas({ card }: { card: RacingCard }) {
     if (!ctx) { setFailed(true); return; }
     const entry: FxEntry = {
       canvas, ctx, fx: card.fx, color: FX_COLOR[card.fx],
-      visible: false, nextBolt: 0, boltUntil: 0,
+      visible: false, nextBolt: 0, boltUntil: 0, intensityMul,
     };
     fxEntries.add(entry);
     const onFail = () => setFailed(true);
@@ -847,7 +848,7 @@ function stars(place: number | null): string {
   return '★'.repeat(f) + (s > f ? '☆' : '') + '☆'.repeat(5 - Math.ceil(s));
 }
 
-function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card: RacingCard, rect: DOMRect) => void }) {
+function RacingCardView({ card, onSelect, preview = false }: { card: RacingCard; onSelect?: (card: RacingCard, rect: DOMRect) => void; preview?: boolean }) {
   const wrapRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = wrapRef.current;
@@ -897,7 +898,7 @@ function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card
       <div className="rc-tilt">
         <img className="rc-art" src={card.img} alt={`${card.name} 角色插圖`} loading="lazy" />
         <div className="rc-shade" aria-hidden="true" />
-        <CardFxCanvas card={card} />
+        <CardFxCanvas card={card} intensityMul={preview ? 0.5 : 1} />
         <div className="rc-holo" aria-hidden="true" />
         <div className="rc-frame" aria-hidden="true" />
         <div className="rc-top">
@@ -1015,7 +1016,7 @@ function CardPreview({ card, fromRect, onClose }: {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="rc-preview-face rc-preview-front">
-          <RacingCardView card={card} />
+          <RacingCardView card={card} preview />
         </div>
         <div className="rc-preview-face rc-preview-back" aria-hidden="true">
           <div className="rc-cardback">
