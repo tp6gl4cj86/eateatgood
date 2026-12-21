@@ -298,3 +298,42 @@
 .rc-preview-front .rc-bar { height: 8px; }
 .rc-preview-front .rc-skill { font-size: 16.5px; line-height: 1.6; }
 .rc-preview-front .rc-no { font-size: 12px; }
+
+/* 簡短分析面板 */
+.rc-analysis {
+  border: 1px solid rgba(242, 201, 76, 0.35);
+  background: linear-gradient(160deg, rgba(38, 32, 14, 0.55), rgba(10, 14, 24, 0.72));
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  color: #e8e2d2;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.rc-analysis-head {
+  margin: 0 0 4px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: #f2c94c;
+  font-weight: 700;
+}
+.rc-analysis p { margin: 0; }
+.rc-analysis b { color: #ffe9a3; }
+
+/* 全螢幕人物突出層：同圖放大、邊緣羽化、浮在卡面前方，傾斜時視差移動 */
+.rc-popart {
+  position: absolute;
+  inset: -13% -9% -4%;
+  width: 118%;
+  height: 117%;
+  object-fit: cover;
+  z-index: 6;
+  pointer-events: none;
+  transform: translateZ(52px)
+    translateX(calc((var(--px) - 50) * -0.24px))
+    translateY(calc((var(--py) - 50) * -0.18px));
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 52%, transparent 76%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 52%, transparent 76%);
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.65)) saturate(1.12);
+}

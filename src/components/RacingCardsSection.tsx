@@ -898,7 +898,8 @@ function RacingCardView({ card, onSelect, preview = false }: { card: RacingCard;
       <div className="rc-tilt">
         <img className="rc-art" src={card.img} alt={`${card.name} 角色插圖`} loading="lazy" />
         <div className="rc-shade" aria-hidden="true" />
-        <CardFxCanvas card={card} intensityMul={preview ? 0.5 : 1} />
+        <CardFxCanvas card={card} intensityMul={preview ? 1 : 0.55} />
+        {preview && <img className="rc-popart" src={card.img} alt="" aria-hidden="true" draggable={false} />}
         <div className="rc-holo" aria-hidden="true" />
         <div className="rc-frame" aria-hidden="true" />
         <div className="rc-top">
@@ -1010,11 +1011,7 @@ function CardPreview({ card, fromRect, onClose }: {
       aria-label={`${card.name} 全螢幕預覽`}
       onClick={close}
     >
-      <div
-        ref={wrapRef}
-        className="rc-preview-card"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div ref={wrapRef} className="rc-preview-card">
         <div className="rc-preview-face rc-preview-front">
           <RacingCardView card={card} preview />
         </div>
@@ -1029,7 +1026,7 @@ function CardPreview({ card, fromRect, onClose }: {
       <button type="button" className="rc-btn rc-preview-close" onClick={close} aria-label="關閉預覽">
         ✕ 關閉
       </button>
-      <p className="rc-preview-hint">點任意處關閉</p>
+      <p className="rc-preview-hint">點擊關閉</p>
     </div>,
     document.body,
   );
@@ -1081,6 +1078,17 @@ export function RacingCardsSection() {
             2026 海洋錦標與小倉冬季重賞主角；當天出馬表比賽前幾天才公布，先認識角色怎麼打。
           </p>
         </div>
+      </div>
+
+      <div className="rc-analysis">
+        <p className="rc-analysis-head">菠蘿簡評 · 誰更有力</p>
+        <p>
+          小倉直線只有 293m，先行馬最吃香。<b>◎ ルガル</b>先行＋複勝率 59%，場地加成下最穩；
+          <b>○ ママコチャ</b>同樣先行，配川田將雅，G1 實績壓陣。
+          <b>▲ レイピア</b>複勝率 75% 全組最高、進前三最保險，但差し在小倉要提早發動；
+          <b>△ ジョスラン</b>勝率 33% 最高又配ルメール，展開順了能一口氣差し切り。
+          ペアポルックス末腳最速，可惜差し加短直線，比較吃虧。
+        </p>
       </div>
 
       <div className="rc-controls" role="group" aria-label="卡片篩選">
