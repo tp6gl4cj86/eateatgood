@@ -417,10 +417,10 @@ function buildScene(THREE: any, entry: FxEntry) {
       rotation: Math.random() * Math.PI * 2,
     });
     const sprite = new THREE.Sprite(mat);
-    const baseScale = rand(theme.size[0], theme.size[1]) * 0.62 * (kind === 'orbit' ? 1.12 : 1);
+    const baseScale = rand(theme.size[0], theme.size[1]) * 0.44 * (kind === 'orbit' ? 1.1 : 1);
     sprite.scale.set(baseScale, baseScale, 1);
     if (kind === 'drift') {
-      sprite.position.set(rand(-1.12, 1.12), rand(-1.72, 1.72), rand(0.25, 0.75));
+      sprite.position.set(rand(-0.96, 0.96), rand(-1.6, 1.6), rand(0.25, 0.75));
     }
     scene.add(sprite);
     elements.push({
@@ -530,7 +530,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
       if (y > 1.85) y = -1.85;
       if (y < -1.85) y = 1.85;
       const x = s.position.x + Math.sin(t * 1.7 + el.phase) * el.sway * dt;
-      s.position.set(x > 1.28 ? -1.28 : x < -1.28 ? 1.28 : x, y, s.position.z);
+      s.position.set(x > 1.12 ? -1.12 : x < -1.12 ? 1.12 : x, y, s.position.z);
       const dz = Math.sin(t * 0.45 + el.phase * 2.3); // 前後推移
       if (!el.twinkle) {
         const sc = el.baseScale * (0.78 + 0.38 * dz);
@@ -541,7 +541,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
       el.angle += el.orbitSpeed * dt;
       const a = el.angle;
       const depth = Math.sin(a); // >0 卡片前方、<0 繞到卡片後面
-      const x = Math.cos(a) * 1.14;
+      const x = Math.cos(a) * 1.08;
       const y = depth * 1.58;
       s.position.set(x, y, 0.45 + depth * 0.45);
       const sc = el.baseScale * (0.58 + 0.58 * (depth * 0.5 + 0.5));
