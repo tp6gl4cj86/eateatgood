@@ -27,7 +27,7 @@
 .rc-btn-on {
   background: linear-gradient(180deg, #ffe9a3, #c9a227 55%, #8a6d14);
   color: #231a02;
-  filter: drop-shadow(0 0 10px rgba(247, 215, 116, 0.55));
+  box-shadow: 0 0 14px rgba(247, 215, 116, 0.45);
 }
 .rc-btn-sort { font-size: 13px; padding: 8px 16px; min-height: 40px; }
 @media (min-width: 768px) {
@@ -168,12 +168,11 @@
 
 .rc-box {
   position: relative;
-  background: rgba(8, 12, 22, 0.72);
+  background: rgba(8, 12, 22, 0.84);
   border: 1px solid color-mix(in srgb, var(--fxc) 45%, transparent);
   border-radius: 12px;
   padding: 8px 10px 7px;
   color: #ede8dd;
-  backdrop-filter: blur(3px);
 }
 .rc-jockey { font-size: 12px; color: #c9c2b4; margin-bottom: 5px; }
 .rc-jockey b { color: #fff; }
@@ -211,8 +210,7 @@
   position: fixed; inset: 0; z-index: 60;
   display: flex; align-items: center; justify-content: center;
   padding: 20px;
-  background: rgba(4, 7, 14, 0.72);
-  backdrop-filter: blur(3px);
+  background: rgba(4, 7, 14, 0.82);
 }
 .rc-gyro-modal {
   width: min(360px, 100%);
@@ -238,8 +236,7 @@
   position: fixed; inset: 0; z-index: 70; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   padding: 20px;
-  background: rgba(4, 7, 14, 0.86);
-  backdrop-filter: blur(6px);
+  background: rgba(4, 7, 14, 0.93);
   perspective: 1200px;
   transition: opacity 0.4s ease;
 }
@@ -334,7 +331,6 @@
   transform: translateZ(22px);
   -webkit-mask-image: radial-gradient(ellipse 64% 50% at 50% 32%, #000 48%, transparent 72%);
   mask-image: radial-gradient(ellipse 64% 50% at 50% 32%, #000 48%, transparent 72%);
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55)) saturate(1.1);
 }
 
 /* 懸浮金色重置陀螺儀按鈕 */

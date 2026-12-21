@@ -260,7 +260,6 @@ details[open] > *:not(summary) {
 .aurora-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(48px);
   opacity: 0.55;
   pointer-events: none;
   animation: float-slow 9s ease-in-out infinite alternate;
@@ -269,20 +268,20 @@ details[open] > *:not(summary) {
 .aurora-orb-1 {
   width: 220px; height: 220px;
   top: -60px; right: 6%;
-  background: #f7d774;
+  background: radial-gradient(circle, rgba(247,215,116,0.85), rgba(247,215,116,0) 68%);
 }
 
 .aurora-orb-2 {
   width: 260px; height: 260px;
   bottom: -90px; left: -40px;
-  background: #ff7a59;
+  background: radial-gradient(circle, rgba(255,122,89,0.8), rgba(255,122,89,0) 68%);
   animation-delay: -3s;
 }
 
 .aurora-orb-3 {
   width: 160px; height: 160px;
   top: 32%; left: 58%;
-  background: #7c6cff;
+  background: radial-gradient(circle, rgba(124,108,255,0.8), rgba(124,108,255,0) 68%);
   animation-delay: -6s;
 }
 
@@ -309,10 +308,9 @@ details[open] > *:not(summary) {
 }
 
 .btn-glass {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(30, 38, 58, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #ffffff;
-  backdrop-filter: blur(8px);
   transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -322,9 +320,8 @@ details[open] > *:not(summary) {
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(24, 32, 50, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(12px);
 }
 
 /* White card with a gold-to-violet gradient edge. */
