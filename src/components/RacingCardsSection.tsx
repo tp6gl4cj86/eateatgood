@@ -248,9 +248,9 @@ function makeShapeTextures(THREE: any) {
       grad.addColorStop(0.55, 'rgba(190,230,255,0.85)');
       grad.addColorStop(1, '#ffffff');
       g.strokeStyle = grad; g.lineWidth = 7; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(6, -58); g.lineTo(-6, 58); g.stroke();
+      g.beginPath(); g.moveTo(0, -58); g.lineTo(0, 58); g.stroke();
       g.lineWidth = 3;
-      g.beginPath(); g.moveTo(10, -40); g.lineTo(0, 52); g.stroke();
+      g.beginPath(); g.moveTo(4, -40); g.lineTo(4, 52); g.stroke();
     }),
     drop: make((g) => {
       glow(g, 52, 0.3);
@@ -567,7 +567,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
       let y = s.position.y - el.speed * 2.1 * dt;
       if (y < -1.9) { y = 1.9; s.position.x = (el.baseX ?? 0) + (Math.random() * 0.3 - 0.15); }
       s.position.set(s.position.x - el.speed * 0.22 * dt, y, 0.55);
-      s.material.rotation = 0.1;
+      s.material.rotation = -Math.atan2(0.22, 2.1); // 雨絲斜度 = 落下方向
       s.scale.set(el.baseScale * 0.55, el.baseScale * 1.7, 1);
       s.material.opacity = 0.8 * om;
     } else if (el.kind === 'drift' && theme.motion === 'splash') {

@@ -235,7 +235,7 @@
 
 /* 全螢幕預覽：旋轉放大進場 */
 .rc-preview-overlay {
-  position: fixed; inset: 0; z-index: 70;
+  position: fixed; inset: 0; z-index: 70; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   padding: 20px;
   background: rgba(4, 7, 14, 0.86);
@@ -244,7 +244,7 @@
   transition: opacity 0.4s ease;
 }
 .rc-preview-card {
-  width: min(92vw, 460px, calc((100dvh - 150px) * 5 / 7));
+  width: min(85vw, 460px, calc((100dvh - 150px) * 5 / 7));
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -325,21 +325,15 @@
    只讓角色上半身探出卡框，下半部淡出不擋文字 */
 .rc-popart {
   position: absolute;
-  inset: -10% -6% 0;
-  width: 112%;
-  height: 110%;
+  inset: -8% -4.5% 0;
+  width: 109%;
+  height: 108%;
   object-fit: cover;
   z-index: 6;
   pointer-events: none;
   transform: translateZ(22px);
-  -webkit-mask-image:
-    radial-gradient(ellipse 66% 52% at 50% 34%, #000 50%, transparent 74%),
-    linear-gradient(180deg, #000 52%, transparent 74%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(ellipse 66% 52% at 50% 34%, #000 50%, transparent 74%),
-    linear-gradient(180deg, #000 52%, transparent 74%);
-  mask-composite: intersect;
+  -webkit-mask-image: radial-gradient(ellipse 64% 50% at 50% 32%, #000 48%, transparent 72%);
+  mask-image: radial-gradient(ellipse 64% 50% at 50% 32%, #000 48%, transparent 72%);
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55)) saturate(1.1);
 }
 
