@@ -64,7 +64,7 @@ const failListeners = new Set<() => void>();
 
 /* 每種屬性都有看得懂形狀的元素在飄落／上升／環繞，
    不是粉塵：雪花、葉子、岩石、羽毛、水泡、星芒、鋼片、光環、鬼火… */
-type FxShape = 'snow' | 'leaf' | 'rock' | 'feather' | 'bubble' | 'ring' | 'star' | 'shard' | 'wisp' | 'spark' | 'ember' | 'drop';
+type FxShape = 'snow' | 'leaf' | 'rock' | 'feather' | 'bubble' | 'ring' | 'star' | 'shard' | 'wisp' | 'spark' | 'ember' | 'drop' | 'rain';
 interface FxTheme {
   shape: FxShape;
   dir: 1 | -1; // 1 上升 -1 飄落
@@ -75,7 +75,7 @@ interface FxTheme {
   sway: number;
   spin: number;
   twinkle?: boolean;
-  motion?: 'splash';
+  motion?: 'splash' | 'rain';
 }
 const FX_THEME: Record<RacingFx, FxTheme> = {
   bolt:    { shape: 'spark',   dir: -1, drift: 13, orbit: 8, size: [0.3, 0.55],  speed: [0.9, 1.7],  sway: 0.12, spin: 2.2, twinkle: true },
@@ -89,7 +89,7 @@ const FX_THEME: Record<RacingFx, FxTheme> = {
   fire:    { shape: 'ember',   dir: 1,  drift: 20, orbit: 6, size: [0.3, 0.58],  speed: [0.8, 1.6],   sway: 0.26, spin: 0.6, twinkle: true },
   grass:   { shape: 'leaf',    dir: -1, drift: 15, orbit: 6, size: [0.38, 0.66], speed: [0.42, 0.8],  sway: 0.4,  spin: 1.9 },
   dark:    { shape: 'wisp',    dir: 1,  drift: 13, orbit: 8, size: [0.44, 0.76], speed: [0.36, 0.7],  sway: 0.26, spin: 0.8 },
-  water:   { shape: 'drop',    dir: 1,  drift: 20, orbit: 0, size: [0.26, 0.5],  speed: [0.7, 1.25], sway: 0.1,  spin: 0.5, motion: 'splash' },
+  water:   { shape: 'rain',    dir: -1, drift: 36, orbit: 0, size: [0.3, 0.52],  speed: [1.6, 2.6],  sway: 0,    spin: 0, motion: 'rain' },
   poison:  { shape: 'bubble',  dir: 1,  drift: 15, orbit: 7, size: [0.36, 0.66], speed: [0.45, 0.9],  sway: 0.22, spin: 0.5, twinkle: true },
 };
 
@@ -241,6 +241,16 @@ function makeShapeTextures(THREE: any) {
       grad.addColorStop(0.7, 'rgba(255,255,255,0.4)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = grad;
       g.beginPath(); g.arc(0, 0, 52, 0, Math.PI * 2); g.fill();
+    }),
+    rain: make((g) => {
+      const grad = g.createLinearGradient(0, -58, 0, 58);
+      grad.addColorStop(0, 'rgba(160,215,255,0)');
+      grad.addColorStop(0.55, 'rgba(190,230,255,0.85)');
+      grad.addColorStop(1, '#ffffff');
+      g.strokeStyle = grad; g.lineWidth = 7; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(6, -58); g.lineTo(-6, 58); g.stroke();
+      g.lineWidth = 3;
+      g.beginPath(); g.moveTo(10, -40); g.lineTo(0, 52); g.stroke();
     }),
     drop: make((g) => {
       glow(g, 52, 0.3);
@@ -552,7 +562,15 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
       const sc = el.baseScale * (0.82 + 0.3 * tw);
       s.scale.set(sc, sc, 1);
     }
-    if (el.kind === 'drift' && theme.motion === 'splash') {
+    if (el.kind === 'drift' && theme.motion === 'rain') {
+      // 下雨：細長雨絲快速落下、微微斜
+      let y = s.position.y - el.speed * 2.1 * dt;
+      if (y < -1.9) { y = 1.9; s.position.x = (el.baseX ?? 0) + (Math.random() * 0.3 - 0.15); }
+      s.position.set(s.position.x - el.speed * 0.22 * dt, y, 0.55);
+      s.material.rotation = 0.1;
+      s.scale.set(el.baseScale * 0.55, el.baseScale * 1.7, 1);
+      s.material.opacity = 0.8 * om;
+    } else if (el.kind === 'drift' && theme.motion === 'splash') {
       // 水花：從卡片底部濺起、拋物線落回
       const cycle = (t * el.speed * 0.85 + el.phase) % 1;
       const arc = Math.sin(Math.PI * cycle);
