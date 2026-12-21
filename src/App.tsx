@@ -111,8 +111,28 @@ function loadPersistedState(): PersistedState {
   }
 }
 
+/* 分頁寫進網址 hash（#/racing、#/day/3…），重新整理留在原分頁 */
+function tabFromHash(): ActiveTab {
+  const m = window.location.hash.replace(/^#\/?/, '').split('/');
+  switch (m[0]) {
+    case 'rail-map': return { type: 'rail-map' };
+    case 'logistics': return { type: 'logistics' };
+    case 'currency': return { type: 'currency' };
+    case 'racing': return { type: 'racing' };
+    case 'stay': return { type: 'stay' };
+    case 'day': {
+      const d = m[1] === 'all' ? 'all' : Number(m[1]);
+      return { type: 'day', day: d === 'all' || (d >= 0 && d <= 6) ? d : 1 };
+    }
+    default: return { type: 'overview' };
+  }
+}
+function hashFromTab(tab: ActiveTab): string {
+  return tab.type === 'day' ? `#/day/${tab.day}` : `#/${tab.type}`;
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>({ type: 'overview' });
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => tabFromHash());
   // Mobile tabbar gold indicator: enable its slide transition only after
   // first paint so the initial position is placed without animation.
   const [tabbarReady, setTabbarReady] = useState(false);
@@ -120,6 +140,18 @@ export default function App() {
     const raf = requestAnimationFrame(() => setTabbarReady(true));
     return () => cancelAnimationFrame(raf);
   }, []);
+  useEffect(() => {
+    const h = hashFromTab(activeTab);
+    if (window.location.hash !== h) {
+      window.history.replaceState(null, '', h);
+    }
+  }, [activeTab]);
+  useEffect(() => {
+    const onHash = () => setActiveTab(tabFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
   const mobileTabIndex = (
     ['overview', 'day', 'rail-map', 'racing', 'stay'] as const
   ).indexOf(activeTab.type as 'overview' | 'day' | 'rail-map' | 'racing' | 'stay');

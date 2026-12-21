@@ -753,6 +753,12 @@ function startGyro() {
   if (gyroRaf == null) gyroRaf = requestAnimationFrame(gyroLoop);
 }
 
+/* 以目前持機姿態重新校正中立點，卡片回到平的 */
+function resetGyro() {
+  gyroBase = null;
+  gyroTarget = { rx: 0, ry: 0, px: 50, py: 50 };
+}
+
 function stopGyro() {
   window.removeEventListener('deviceorientation', onDeviceOrientation);
   gyroListening = false;
@@ -836,7 +842,11 @@ function useGyroTilt() {
     await enable();
   };
 
-  return { state, supported, toggle, showPrompt, acceptPrompt, declinePrompt };
+  const reset = async () => {
+    if (state !== 'on') { await enable(); return; }
+    resetGyro();
+  };
+  return { state, supported, toggle, reset, showPrompt, acceptPrompt, declinePrompt };
 }
 
 /* ================= 卡片 ================= */
@@ -1129,6 +1139,19 @@ export function RacingCardsSection() {
           </button>
         ))}
       </div>
+
+      {gyro.supported &&
+        createPortal(
+          <button
+            type="button"
+            className="rc-gyro-reset"
+            onClick={() => void gyro.reset()}
+            aria-label="重置陀螺儀"
+          >
+            ⟳ 重置陀螺儀
+          </button>,
+          document.body,
+        )}
 
       {/* Portal to <body>: the section's entrance animation keeps a
           transform (fill both), which would make this fixed overlay
