@@ -73,19 +73,19 @@ interface FxTheme {
   twinkle?: boolean;
 }
 const FX_THEME: Record<RacingFx, FxTheme> = {
-  bolt:    { shape: 'spark',   dir: -1, drift: 22, orbit: 14, size: [0.3, 0.55],  speed: [0.9, 1.7],  sway: 0.12, spin: 2.2, twinkle: true },
-  dragon:  { shape: 'wisp',    dir: 1,  drift: 16, orbit: 18, size: [0.42, 0.72], speed: [0.45, 0.85], sway: 0.22, spin: 0.7 },
-  light:   { shape: 'star',    dir: -1, drift: 26, orbit: 12, size: [0.34, 0.62], speed: [0.35, 0.7],  sway: 0.16, spin: 1.4, twinkle: true },
-  steel:   { shape: 'shard',   dir: -1, drift: 26, orbit: 10, size: [0.3, 0.52],  speed: [0.7, 1.25],  sway: 0.08, spin: 2.6, twinkle: true },
-  flying:  { shape: 'feather', dir: -1, drift: 20, orbit: 10, size: [0.44, 0.74], speed: [0.32, 0.62], sway: 0.42, spin: 1.1 },
-  psychic: { shape: 'ring',    dir: 1,  drift: 16, orbit: 18, size: [0.4, 0.7],   speed: [0.4, 0.8],   sway: 0.2,  spin: 1.8, twinkle: true },
-  rock:    { shape: 'rock',    dir: -1, drift: 24, orbit: 8,  size: [0.32, 0.58], speed: [0.85, 1.5],  sway: 0.06, spin: 2.4 },
-  ice:     { shape: 'snow',    dir: -1, drift: 30, orbit: 10, size: [0.34, 0.62], speed: [0.38, 0.75], sway: 0.3,  spin: 1.2 },
-  fire:    { shape: 'ember',   dir: 1,  drift: 34, orbit: 10, size: [0.3, 0.58],  speed: [0.8, 1.6],   sway: 0.26, spin: 0.6, twinkle: true },
-  grass:   { shape: 'leaf',    dir: -1, drift: 26, orbit: 10, size: [0.38, 0.66], speed: [0.42, 0.8],  sway: 0.4,  spin: 1.9 },
-  dark:    { shape: 'wisp',    dir: 1,  drift: 22, orbit: 14, size: [0.44, 0.76], speed: [0.36, 0.7],  sway: 0.26, spin: 0.8 },
-  water:   { shape: 'bubble',  dir: 1,  drift: 28, orbit: 10, size: [0.32, 0.62], speed: [0.55, 1.05], sway: 0.18, spin: 0.4 },
-  poison:  { shape: 'bubble',  dir: 1,  drift: 26, orbit: 12, size: [0.36, 0.66], speed: [0.45, 0.9],  sway: 0.22, spin: 0.5, twinkle: true },
+  bolt:    { shape: 'spark',   dir: -1, drift: 13, orbit: 8, size: [0.3, 0.55],  speed: [0.9, 1.7],  sway: 0.12, spin: 2.2, twinkle: true },
+  dragon:  { shape: 'wisp',    dir: 1,  drift: 9, orbit: 10, size: [0.42, 0.72], speed: [0.45, 0.85], sway: 0.22, spin: 0.7 },
+  light:   { shape: 'star',    dir: -1, drift: 15, orbit: 7, size: [0.34, 0.62], speed: [0.35, 0.7],  sway: 0.16, spin: 1.4, twinkle: true },
+  steel:   { shape: 'shard',   dir: -1, drift: 15, orbit: 6, size: [0.3, 0.52],  speed: [0.7, 1.25],  sway: 0.08, spin: 2.6, twinkle: true },
+  flying:  { shape: 'feather', dir: -1, drift: 12, orbit: 6, size: [0.44, 0.74], speed: [0.32, 0.62], sway: 0.42, spin: 1.1 },
+  psychic: { shape: 'ring',    dir: 1,  drift: 9, orbit: 10, size: [0.4, 0.7],   speed: [0.4, 0.8],   sway: 0.2,  spin: 1.8, twinkle: true },
+  rock:    { shape: 'rock',    dir: -1, drift: 14, orbit: 5,  size: [0.32, 0.58], speed: [0.85, 1.5],  sway: 0.06, spin: 2.4 },
+  ice:     { shape: 'snow',    dir: -1, drift: 17, orbit: 6, size: [0.34, 0.62], speed: [0.38, 0.75], sway: 0.3,  spin: 1.2 },
+  fire:    { shape: 'ember',   dir: 1,  drift: 20, orbit: 6, size: [0.3, 0.58],  speed: [0.8, 1.6],   sway: 0.26, spin: 0.6, twinkle: true },
+  grass:   { shape: 'leaf',    dir: -1, drift: 15, orbit: 6, size: [0.38, 0.66], speed: [0.42, 0.8],  sway: 0.4,  spin: 1.9 },
+  dark:    { shape: 'wisp',    dir: 1,  drift: 13, orbit: 8, size: [0.44, 0.76], speed: [0.36, 0.7],  sway: 0.26, spin: 0.8 },
+  water:   { shape: 'bubble',  dir: 1,  drift: 16, orbit: 6, size: [0.32, 0.62], speed: [0.55, 1.05], sway: 0.18, spin: 0.4 },
+  poison:  { shape: 'bubble',  dir: 1,  drift: 15, orbit: 7, size: [0.36, 0.66], speed: [0.45, 0.9],  sway: 0.22, spin: 0.5, twinkle: true },
 };
 
 function makeSprite(THREE: any) {
@@ -381,7 +381,7 @@ function buildShaderLayer(THREE: any, entry: FxEntry) {
       uTime: { value: Math.random() * 40 },
       uColor: { value: new THREE.Color(entry.color) },
       uMode: { value: cfg.mode },
-      uIntensity: { value: cfg.intensity },
+      uIntensity: { value: cfg.intensity * 0.68 },
       uSpeed: { value: cfg.speed },
     },
     transparent: true,
@@ -411,7 +411,7 @@ function buildScene(THREE: any, entry: FxEntry) {
       map: tex,
       color: useWhite ? whiteTint : tint,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.85,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       rotation: Math.random() * Math.PI * 2,
@@ -716,8 +716,8 @@ function onDeviceOrientation(e: DeviceOrientationEvent) {
   dBeta = clamp(dBeta, -32, 32);
   dGamma = clamp(dGamma, -32, 32);
   gyroTarget = {
-    rx: -dBeta * 0.5, // 最大約 ±16°
-    ry: dGamma * 0.5,
+    rx: -dBeta * 0.75, // 最大約 ±24°
+    ry: dGamma * 0.75,
     px: clamp(50 + dGamma * 2.4, 0, 100),
     py: clamp(50 + dBeta * 2.4, 0, 100),
   };
@@ -738,7 +738,7 @@ function gyroLoop() {
     el.style.setProperty('--py', gyroCurrent.py.toFixed(1));
     el.style.setProperty('--rx', gyroCurrent.rx.toFixed(2) + 'deg');
     el.style.setProperty('--ry', gyroCurrent.ry.toFixed(2) + 'deg');
-    el.style.setProperty('--o', '1');
+    el.style.setProperty('--o', '0'); // 陀螺儀時不顯示高光點
   });
 }
 
@@ -867,8 +867,8 @@ function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card
     const py = ((e.clientY - r.top) / r.height) * 100;
     el.style.setProperty('--px', px.toFixed(1));
     el.style.setProperty('--py', py.toFixed(1));
-    el.style.setProperty('--rx', ((50 - py) / 6).toFixed(2) + 'deg');
-    el.style.setProperty('--ry', ((px - 50) / 6).toFixed(2) + 'deg');
+    el.style.setProperty('--rx', ((50 - py) / 3.6).toFixed(2) + 'deg');
+    el.style.setProperty('--ry', ((px - 50) / 3.6).toFixed(2) + 'deg');
     el.style.setProperty('--o', '1');
   };
   const onLeave = () => {
@@ -906,7 +906,7 @@ function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card
               <small>BP</small>
               <b>{power ?? '—'}</b>
             </div>
-            <div className="rc-action"><small>ACTION</small> {card.action}</div>
+            <div className="rc-action">{card.action}</div>
           </div>
           <div className="rc-badges">
             <span className="rc-rarity">{card.rarity}</span>
@@ -986,12 +986,11 @@ function CardPreview({ card, fromRect, onClose }: {
     closingRef.current = true;
     const el = wrapRef.current;
     const overlay = overlayRef.current;
-    if (el && overlay) {
-      el.style.transition = 'transform 0.62s cubic-bezier(0.55, 0, 0.55, 0.2)';
+    if (el) {
+      el.style.transition = 'transform 0.68s cubic-bezier(0.55, 0, 0.55, 0.2)';
       el.style.transform = fromTransformRef.current;
-      overlay.style.opacity = '0';
     }
-    window.setTimeout(onClose, 640);
+    window.setTimeout(onClose, 700);
   };
 
   useEffect(() => {
