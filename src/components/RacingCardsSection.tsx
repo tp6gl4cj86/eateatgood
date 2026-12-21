@@ -29,6 +29,8 @@ interface FxElement {
   angle: number;
   orbitSpeed: number;
   twinkle: number;
+  baseX?: number;
+  splashH?: number;
 }
 
 interface FxEntry {
@@ -45,6 +47,7 @@ interface FxEntry {
   bolt?: any;
   flash?: any;
   flames?: any[];
+  waves?: any[];
   nextBolt: number;
   boltUntil: number;
 }
@@ -72,6 +75,7 @@ interface FxTheme {
   sway: number;
   spin: number;
   twinkle?: boolean;
+  motion?: 'splash';
 }
 const FX_THEME: Record<RacingFx, FxTheme> = {
   bolt:    { shape: 'spark',   dir: -1, drift: 13, orbit: 8, size: [0.3, 0.55],  speed: [0.9, 1.7],  sway: 0.12, spin: 2.2, twinkle: true },
@@ -85,7 +89,7 @@ const FX_THEME: Record<RacingFx, FxTheme> = {
   fire:    { shape: 'ember',   dir: 1,  drift: 20, orbit: 6, size: [0.3, 0.58],  speed: [0.8, 1.6],   sway: 0.26, spin: 0.6, twinkle: true },
   grass:   { shape: 'leaf',    dir: -1, drift: 15, orbit: 6, size: [0.38, 0.66], speed: [0.42, 0.8],  sway: 0.4,  spin: 1.9 },
   dark:    { shape: 'wisp',    dir: 1,  drift: 13, orbit: 8, size: [0.44, 0.76], speed: [0.36, 0.7],  sway: 0.26, spin: 0.8 },
-  water:   { shape: 'bubble',  dir: 1,  drift: 16, orbit: 6, size: [0.32, 0.62], speed: [0.55, 1.05], sway: 0.18, spin: 0.4 },
+  water:   { shape: 'drop',    dir: 1,  drift: 20, orbit: 0, size: [0.26, 0.5],  speed: [0.7, 1.25], sway: 0.1,  spin: 0.5, motion: 'splash' },
   poison:  { shape: 'bubble',  dir: 1,  drift: 15, orbit: 7, size: [0.36, 0.66], speed: [0.45, 0.9],  sway: 0.22, spin: 0.5, twinkle: true },
 };
 
@@ -135,25 +139,25 @@ function makeShapeTextures(THREE: any) {
     leaf: make((g) => {
       g.rotate(-0.6);
       const grad = g.createLinearGradient(0, -52, 0, 52);
-      grad.addColorStop(0, '#eaffea'); grad.addColorStop(1, '#9fe8a8');
+      grad.addColorStop(0, '#c9f7c0'); grad.addColorStop(0.55, '#4cc95e'); grad.addColorStop(1, '#1e7d34');
       g.fillStyle = grad;
       g.beginPath();
       g.moveTo(0, -54);
       g.bezierCurveTo(34, -20, 30, 30, 0, 54);
       g.bezierCurveTo(-30, 30, -34, -20, 0, -54);
       g.fill();
-      g.strokeStyle = 'rgba(30,90,40,0.65)'; g.lineWidth = 4;
+      g.strokeStyle = 'rgba(12,70,26,0.8)'; g.lineWidth = 4;
       g.beginPath(); g.moveTo(0, -50); g.lineTo(0, 56); g.stroke();
     }),
     rock: make((g) => {
       const pts: Array<[number, number]> = [[-38, -18], [-14, -44], [26, -38], [46, -6], [30, 34], [-8, 46], [-42, 22]];
       const grad = g.createLinearGradient(-40, -44, 40, 46);
-      grad.addColorStop(0, '#f4e9d8'); grad.addColorStop(0.55, '#c9b18c'); grad.addColorStop(1, '#8a6f4d');
+      grad.addColorStop(0, '#e9e4da'); grad.addColorStop(0.5, '#a2937d'); grad.addColorStop(1, '#5d5245');
       g.fillStyle = grad;
       g.beginPath();
       pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
       g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(70,50,30,0.7)'; g.lineWidth = 4; g.stroke();
+      g.strokeStyle = 'rgba(45,38,30,0.85)'; g.lineWidth = 4; g.stroke();
       g.beginPath(); g.moveTo(-14, -44); g.lineTo(-4, 4); g.lineTo(30, 34);
       g.moveTo(-4, 4); g.lineTo(46, -6); g.stroke();
     }),
@@ -201,13 +205,15 @@ function makeShapeTextures(THREE: any) {
     }),
     shard: make((g) => {
       const grad = g.createLinearGradient(-30, -54, 30, 54);
-      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.5, '#cfe0f2'); grad.addColorStop(1, '#7e97b5');
+      grad.addColorStop(0, '#fff6da'); grad.addColorStop(0.35, '#f0c268');
+      grad.addColorStop(0.62, '#c98f2e'); grad.addColorStop(1, '#7c5216');
       g.fillStyle = grad;
       g.beginPath();
       g.moveTo(0, -56); g.lineTo(26, -8); g.lineTo(10, 54); g.lineTo(-20, 20); g.lineTo(-26, -16);
       g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(240,250,255,0.9)'; g.lineWidth = 3; g.stroke();
-      g.beginPath(); g.moveTo(0, -56); g.lineTo(-2, 54); g.stroke();
+      g.strokeStyle = 'rgba(255,240,200,0.95)'; g.lineWidth = 3; g.stroke();
+      g.strokeStyle = 'rgba(90,58,14,0.8)';
+      g.beginPath(); g.moveTo(0, -56); g.lineTo(-2, 54); g.moveTo(-2, 10); g.lineTo(26, -8); g.stroke();
     }),
     wisp: make((g) => {
       glow(g, 56, 0.4);
@@ -407,7 +413,7 @@ function buildScene(THREE: any, entry: FxEntry) {
 
   const elements: FxElement[] = [];
   const addElement = (kind: 'drift' | 'orbit', i: number, total: number) => {
-    const useWhite = theme.shape === 'leaf' || theme.shape === 'rock' || theme.shape === 'feather' || Math.random() < 0.22;
+    const useWhite = theme.shape === 'leaf' || theme.shape === 'rock' || theme.shape === 'feather' || theme.shape === 'shard' || Math.random() < 0.22;
     const mat = new THREE.SpriteMaterial({
       map: tex,
       color: useWhite ? whiteTint : tint,
@@ -435,6 +441,8 @@ function buildScene(THREE: any, entry: FxEntry) {
       angle: (i / Math.max(1, total)) * Math.PI * 2 + rand(-0.2, 0.2),
       orbitSpeed: rand(0.3, 0.55) * (entry.fx === 'bolt' || entry.fx === 'psychic' ? 1.45 : 1),
       twinkle: theme.twinkle ? rand(2.2, 4.5) : 0,
+      baseX: rand(-0.95, 0.95),
+      splashH: rand(0.35, 0.95),
     });
   };
   for (let i = 0; i < theme.drift; i++) addElement('drift', i, theme.drift);
@@ -487,6 +495,22 @@ function buildScene(THREE: any, entry: FxEntry) {
     }
   }
 
+  // 岩石：卡片周圍擴散震波
+  let waves: any[] = [];
+  if (entry.fx === 'rock') {
+    for (let i = 0; i < 3; i++) {
+      const wm = new THREE.SpriteMaterial({
+        map: shapeTex.ring, color: new THREE.Color(0xd8b878).multiplyScalar(1.4),
+        transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const w = new THREE.Sprite(wm);
+      w.position.set(0, 0, 0.3);
+      w.userData.offset = i / 3;
+      waves.push(w);
+      scene.add(w);
+    }
+  }
+
   const shaderPlane = buildShaderLayer(THREE, entry);
   scene.add(shaderPlane);
   entry.shaderMat = shaderPlane.material;
@@ -497,6 +521,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   entry.bolt = bolt;
   entry.flash = flash;
   entry.flames = flames;
+  entry.waves = waves;
 }
 
 function regenBolt(entry: FxEntry) {
@@ -516,17 +541,27 @@ function regenBolt(entry: FxEntry) {
 
 function stepEntry(entry: FxEntry, t: number, dt: number) {
   const theme = FX_THEME[entry.fx];
+  const om = 0.55 + 0.45 * (entry.intensityMul ?? 1); // 列表淡化、全螢幕完整
   if (entry.shaderMat) entry.shaderMat.uniforms.uTime.value += dt;
   entry.elements?.forEach((el) => {
     const s = el.sprite;
     s.material.rotation += el.spin * dt;
     if (el.twinkle) {
       const tw = 0.55 + 0.45 * Math.sin(t * el.twinkle + el.phase * 3);
-      s.material.opacity = 0.35 + 0.65 * tw;
+      s.material.opacity = (0.35 + 0.65 * tw) * om;
       const sc = el.baseScale * (0.82 + 0.3 * tw);
       s.scale.set(sc, sc, 1);
     }
-    if (el.kind === 'drift') {
+    if (el.kind === 'drift' && theme.motion === 'splash') {
+      // 水花：從卡片底部濺起、拋物線落回
+      const cycle = (t * el.speed * 0.85 + el.phase) % 1;
+      const arc = Math.sin(Math.PI * cycle);
+      s.position.set((el.baseX ?? 0) + Math.sin(el.phase * 7) * cycle * 0.22,
+        -1.6 + arc * (el.splashH ?? 0.6), 0.55);
+      const sc = el.baseScale * (0.65 + 0.55 * cycle);
+      s.scale.set(sc, sc * 1.25, 1);
+      s.material.opacity = arc * 0.95 * om;
+    } else if (el.kind === 'drift') {
       let y = s.position.y + theme.dir * el.speed * dt;
       if (y > 1.85) y = -1.85;
       if (y < -1.85) y = 1.85;
@@ -536,7 +571,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
       if (!el.twinkle) {
         const sc = el.baseScale * (0.78 + 0.38 * dz);
         s.scale.set(sc, sc, 1);
-        s.material.opacity = 0.62 + 0.38 * (dz * 0.5 + 0.5);
+        s.material.opacity = (0.62 + 0.38 * (dz * 0.5 + 0.5)) * om;
       }
     } else {
       el.angle += el.orbitSpeed * dt;
@@ -554,8 +589,15 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
         const dy = Math.max(Math.abs(y) - 1.52, 0);
         occ = Math.min(1, Math.hypot(dx, dy) / 0.22);
       }
-      s.material.opacity = (0.4 + 0.6 * (depth * 0.5 + 0.5)) * occ;
+      s.material.opacity = (0.4 + 0.6 * (depth * 0.5 + 0.5)) * occ * om;
     }
+  });
+
+  entry.waves?.forEach((w: any) => {
+    const phase = (t * 0.42 + w.userData.offset) % 1;
+    const sc = 1.5 + phase * 2.7;
+    w.scale.set(sc, sc * 1.32, 1);
+    w.material.opacity = (1 - phase) * 0.42 * om;
   });
 
   entry.flames?.forEach((f: any) => {
@@ -1065,6 +1107,19 @@ export function RacingCardsSection() {
   const [sort, setSort] = useState<SortKey>('power');
   const [preview, setPreview] = useState<{ card: RacingCard; rect: DOMRect } | null>(null);
 
+  const drawRandom = () => {
+    const horses = RACING_CARDS.filter((c) => c.kind === 'horse');
+    const card = horses[Math.floor(Math.random() * horses.length)];
+    const w = Math.min(300, window.innerWidth * 0.68);
+    const rect = new DOMRect(
+      window.innerWidth / 2 - w / 2,
+      window.innerHeight / 2 - (w * 1.4) / 2,
+      w,
+      w * 1.4,
+    );
+    setPreview({ card, rect });
+  };
+
   const cards = useMemo(() => {
     const list = RACING_CARDS.filter((c) =>
       filter === 'all' ? true : filter === 'ssr' ? c.rarity === 'SSR' : c.kind === filter,
@@ -1139,6 +1194,13 @@ export function RacingCardsSection() {
           </button>
         ))}
       </div>
+
+      {createPortal(
+        <button type="button" className="rc-draw" onClick={drawRandom} aria-label="隨機抽馬">
+          ✦ 隨機抽馬
+        </button>,
+        document.body,
+      )}
 
       {gyro.supported &&
         createPortal(

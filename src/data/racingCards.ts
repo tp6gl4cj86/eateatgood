@@ -21,7 +21,7 @@ export interface RacingCard {
 }
 
 export const FX_LABEL: Record<RacingFx, string> = {
-  fire: '火', bolt: '電', ice: '冰', dragon: '龍', light: '光', steel: '鋼',
+  fire: '火', bolt: '電', ice: '冰', dragon: '龍', light: '光', steel: '銅',
   flying: '飛行', psychic: '超能力', rock: '岩石', grass: '草木', dark: '黑暗',
   water: '水', poison: '毒',
 };
@@ -29,8 +29,8 @@ export const FX_LABEL: Record<RacingFx, string> = {
 // 屬性主色（粒子 / 閃膜色澤 / 標籤共用）
 export const FX_COLOR: Record<RacingFx, string> = {
   fire: '#ff7a2f', bolt: '#ffd83d', ice: '#7fe7ff', dragon: '#8b5cff',
-  light: '#ffe9a3', steel: '#b8c7d9', flying: '#7fd0ff', psychic: '#ff7ad9',
-  rock: '#c9a15c', grass: '#6fe07a', dark: '#9a6bff', water: '#4db8ff',
+  light: '#ffe9a3', steel: '#d9a441', flying: '#7fd0ff', psychic: '#ff7ad9',
+  rock: '#c9a15c', grass: '#2fbf4f', dark: '#9a6bff', water: '#4db8ff',
   poison: '#b6e34d',
 };
 
