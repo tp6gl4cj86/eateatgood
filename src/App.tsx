@@ -41,7 +41,6 @@ import {
   DAYS_ITINERARY,
   INITIAL_CHECKLIST,
   INITIAL_PACKING_ITEMS,
-  ORIGINAL_PDF_PATH,
   PackingCategory,
   PackingItem,
   RailDestination,
@@ -518,7 +517,7 @@ export default function App() {
       </div>
 
       {/* Dedicated Tab Content Area */}
-      <main className="flex-1 min-w-0 w-full">
+      <main className="flex-1 min-w-0 w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
         {/* TAB 1: Overview (Hero + Flight/Hotel Dossier + Ribbon + Weather + Budget) */}
         {activeTab.type === 'overview' && (
           <section id="overview" className={`py-8 md:py-14 ${overviewSeen ? "" : "anim-tab-enter"}`}>
@@ -952,43 +951,6 @@ export default function App() {
         {activeTab.type === 'stay' && <StaySection onJumpToDay={handleJumpToDay} />}
       </main>
 
-      {/* Quiet Editorial Footer (extra bottom padding on mobile for fixed thumb tab bar) */}
-      <footer className="border-t border-white/10 bg-[#0B1220] pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
-        <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10 py-8 md:py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-[17px] md:text-xs text-[#9A9384]">
-          <div>
-            <p className="font-serif text-[18px] md:text-sm font-semibold text-[#EDE8DD] tracking-wider">
-              {TRIP_OVERVIEW.brand} — 2027 日本九州 6 天 5 夜自由行行程手冊
-            </p>
-            <p className="mt-1.5 leading-relaxed">
-              打卡、行李與預算紀錄皆自動儲存於本機瀏覽器。
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-5">
-            <a
-              href={ORIGINAL_PDF_PATH}
-              download="FAKER_TRAVEL_2027日本九州6天5夜自由行.pdf"
-              className="text-[#F7D774] hover:underline underline-offset-4 font-medium whitespace-nowrap"
-            >
-              下載原始 PDF
-            </a>
-            <button
-              type="button"
-              onClick={() => setTaxiCardOpen(true)}
-              className="hover:text-white hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
-            >
-              司機溝通卡
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenTab({ type: 'overview' })}
-              className="hover:text-white hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
-            >
-              回到總覽
-            </button>
-          </div>
-        </div>
-      </footer>
 
       {/* Mobile-First Fixed Bottom Tab Bar (Thumb Reach Zone, Solid-Fill Active Icons) */}
       <nav

@@ -30,6 +30,9 @@ interface FxEntry {
   bolt?: any;
   glow?: any;
   flash?: any;
+  embers?: any;
+  emberParams?: Float32Array;
+  flames?: any[];
   params?: Float32Array;
   orbitParams?: Float32Array;
   nextBolt: number;
@@ -151,6 +154,52 @@ function buildScene(THREE: any, entry: FxEntry) {
     scene.add(flash);
   }
 
+  // 火屬性專屬：白熱火星層＋底部火舌（卡面內清楚可見地上升）
+  let embers: any = null;
+  let emberParams: Float32Array | undefined;
+  let flames: any[] = [];
+  if (entry.fx === 'fire') {
+    const EN = 240;
+    const epos = new Float32Array(EN * 3);
+    const ecol = new Float32Array(EN * 3);
+    emberParams = new Float32Array(EN * 3); // speed, phase, sway
+    const palette = [0xffffff, 0xffe9a3, 0xffc93d, 0xff7a2f, 0xff3d00].map(
+      (h) => new THREE.Color(h).multiplyScalar(2.2),
+    );
+    for (let i = 0; i < EN; i++) {
+      epos[i * 3] = (Math.random() * 2 - 1) * 1.05;
+      epos[i * 3 + 1] = -1.7 + Math.random() * 3.3;
+      epos[i * 3 + 2] = 0.7;
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      ecol[i * 3] = c.r; ecol[i * 3 + 1] = c.g; ecol[i * 3 + 2] = c.b;
+      emberParams[i * 3] = 0.55 + Math.random() * 1.15;
+      emberParams[i * 3 + 1] = Math.random() * Math.PI * 2;
+      emberParams[i * 3 + 2] = 0.1 + Math.random() * 0.3;
+    }
+    const egeo = new THREE.BufferGeometry();
+    egeo.setAttribute('position', new THREE.BufferAttribute(epos, 3));
+    egeo.setAttribute('color', new THREE.BufferAttribute(ecol, 3));
+    embers = new THREE.Points(egeo, new THREE.PointsMaterial({
+      size: 0.34, map: spriteTex, vertexColors: true, transparent: true, opacity: 1,
+      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+    }));
+    scene.add(embers);
+    // 底部一排火舌：拉長的橙黃光暈上下竄動
+    for (let i = 0; i < 9; i++) {
+      const fm = new THREE.SpriteMaterial({
+        color: new THREE.Color(i % 2 ? 0xff7a2f : 0xffb03d).multiplyScalar(2),
+        map: spriteTex, transparent: true, opacity: 0.85,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const f = new THREE.Sprite(fm);
+      f.position.set(-1 + i * 0.25, -1.55, 0.6);
+      f.scale.set(0.55, 1.5, 1);
+      f.userData.phase = i * 1.37;
+      flames.push(f);
+      scene.add(f);
+    }
+  }
+
   entry.scene = scene;
   entry.camera = camera;
   entry.points = points;
@@ -158,6 +207,9 @@ function buildScene(THREE: any, entry: FxEntry) {
   entry.bolt = bolt;
   entry.glow = glow;
   entry.flash = flash;
+  entry.embers = embers;
+  entry.emberParams = emberParams;
+  entry.flames = flames;
   entry.params = params;
   entry.orbitParams = oparams;
 }
@@ -208,6 +260,25 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
     const gs = entry.fx === 'fire' ? 1 + Math.sin(t * 5.3) * 0.13 : 1;
     entry.glow.scale.set(3.1 * gs, 1.9 * gs, 1);
   }
+  if (entry.embers && entry.emberParams) {
+    const ep = entry.embers.geometry.getAttribute('position');
+    const prm = entry.emberParams;
+    for (let i = 0; i < ep.count; i++) {
+      let y = ep.getY(i) + prm[i * 3] * dt;
+      if (y > 1.75) y = -1.75;
+      const x = ep.getX(i) + Math.sin(t * 3.2 + prm[i * 3 + 1]) * prm[i * 3 + 2] * dt;
+      ep.setXY(i, x > 1.25 ? -1.25 : x < -1.25 ? 1.25 : x, y);
+    }
+    ep.needsUpdate = true;
+    entry.flames?.forEach((f: any) => {
+      const ph = f.userData.phase;
+      const flick = 0.75 + Math.sin(t * 9 + ph) * 0.22 + Math.sin(t * 17.3 + ph * 2.1) * 0.14;
+      f.scale.set(0.55 * (0.9 + flick * 0.2), 1.5 * flick, 1);
+      f.position.y = -1.85 + 0.75 * flick;
+      f.material.opacity = 0.65 + flick * 0.35;
+    });
+  }
+
   if (entry.bolt) {
     if (t > entry.nextBolt) {
       regenBolt(entry);
