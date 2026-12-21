@@ -64,8 +64,8 @@ function makeSprite(THREE: any) {
   const g = c.getContext('2d')!;
   const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   grad.addColorStop(0, 'rgba(255,255,255,1)');
-  grad.addColorStop(0.25, 'rgba(255,255,255,0.95)');
-  grad.addColorStop(0.55, 'rgba(255,255,255,0.45)');
+  grad.addColorStop(0.32, 'rgba(255,255,255,0.98)');
+  grad.addColorStop(0.62, 'rgba(255,255,255,0.5)');
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 64, 64);
@@ -79,7 +79,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   const color = new THREE.Color(entry.color).lerp(new THREE.Color(0xffffff), 0.28).multiplyScalar(1.7);
 
   // 卡面內粒子：每張卡都要有明顯存在感，不只火/電專屬層
-  const N = entry.fx === 'fire' ? 280 : entry.fx === 'bolt' ? 220 : 260;
+  const N = entry.fx === 'fire' ? 320 : entry.fx === 'bolt' ? 260 : 330;
   const pos = new Float32Array(N * 3);
   const params = new Float32Array(N * 4); // speed, driftPhase, sizeSeed, sway
   for (let i = 0; i < N; i++) {
@@ -94,7 +94,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const mat = new THREE.PointsMaterial({
-    color, size: entry.fx === 'dark' ? 0.6 : 0.42, map: spriteTex,
+    color, size: entry.fx === 'dark' ? 0.72 : 0.56, map: spriteTex,
     transparent: true, opacity: entry.fx === 'dark' ? 0.85 : 1,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
   });
@@ -102,7 +102,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   scene.add(points);
 
   // 環繞卡片的軌道粒子（前景大顆、背面被卡面遮擋的景深感由 z 與透明度營造）
-  const M = 72;
+  const M = 88;
   const opos = new Float32Array(M * 3);
   const oparams = new Float32Array(M * 3); // angle, speed, radiusJitter
   for (let i = 0; i < M; i++) {
@@ -113,7 +113,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   const ogeo = new THREE.BufferGeometry();
   ogeo.setAttribute('position', new THREE.BufferAttribute(opos, 3));
   const omat = new THREE.PointsMaterial({
-    color, size: 0.52, map: spriteTex, transparent: true, opacity: 1,
+    color, size: 0.68, map: spriteTex, transparent: true, opacity: 1,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
   });
   const orbit = new THREE.Points(ogeo, omat);
@@ -123,7 +123,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   const glowMat = new THREE.SpriteMaterial({
     color: entry.fx === 'fire' ? new THREE.Color(0xff5a1f).multiplyScalar(1.8) : color,
     map: spriteTex, transparent: true,
-    opacity: entry.fx === 'fire' ? 0.95 : 0.6,
+    opacity: entry.fx === 'fire' ? 0.95 : 0.9,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const glow = new THREE.Sprite(glowMat);
@@ -167,7 +167,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   let emberParams: Float32Array | undefined;
   let flames: any[] = [];
   {
-    const EN = entry.fx === 'fire' ? 240 : 210;
+    const EN = entry.fx === 'fire' ? 260 : 290;
     const epos = new Float32Array(EN * 3);
     const ecol = new Float32Array(EN * 3);
     emberParams = new Float32Array(EN * 3); // speed, phase, sway
@@ -177,10 +177,10 @@ function buildScene(THREE: any, entry: FxEntry) {
           (h) => new THREE.Color(h).multiplyScalar(2.2),
         )
       : [
-          new THREE.Color(0xffffff).multiplyScalar(2),
-          base.clone().lerp(new THREE.Color(0xffffff), 0.45).multiplyScalar(2.2),
-          base.clone().multiplyScalar(2),
-          base.clone().lerp(new THREE.Color(0xffffff), 0.2).multiplyScalar(1.7),
+          new THREE.Color(0xffffff).multiplyScalar(2.6),
+          base.clone().lerp(new THREE.Color(0xffffff), 0.45).multiplyScalar(2.8),
+          base.clone().multiplyScalar(2.6),
+          base.clone().lerp(new THREE.Color(0xffffff), 0.2).multiplyScalar(2.2),
         ];
     for (let i = 0; i < EN; i++) {
       epos[i * 3] = (Math.random() * 2 - 1) * 1.05;
@@ -196,7 +196,7 @@ function buildScene(THREE: any, entry: FxEntry) {
     egeo.setAttribute('position', new THREE.BufferAttribute(epos, 3));
     egeo.setAttribute('color', new THREE.BufferAttribute(ecol, 3));
     embers = new THREE.Points(egeo, new THREE.PointsMaterial({
-      size: 0.36, map: spriteTex, vertexColors: true, transparent: true, opacity: 1,
+      size: 0.54, map: spriteTex, vertexColors: true, transparent: true, opacity: 1,
       blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
     }));
     scene.add(embers);
@@ -274,7 +274,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
   if (entry.glow) {
     const pulse = 0.82 + Math.sin(t * (entry.fx === 'fire' ? 7 : 2.4)) * 0.18
       + Math.sin(t * 13.7) * (entry.fx === 'fire' ? 0.1 : 0.03);
-    entry.glow.material.opacity = (entry.fx === 'fire' ? 0.95 : 0.6) * pulse;
+    entry.glow.material.opacity = (entry.fx === 'fire' ? 0.95 : 0.9) * pulse;
     const gs = entry.fx === 'fire' ? 1 + Math.sin(t * 5.3) * 0.13 : 1;
     entry.glow.scale.set(3.1 * gs, 1.9 * gs, 1);
   }
@@ -641,6 +641,7 @@ function RacingCardView({ card }: { card: RacingCard }) {
           </div>
         </div>
         <div className="rc-action"><small>ACTION</small> {card.action}</div>
+        <div className="rc-bottom">
         <div className="rc-name"><h4>{card.name}</h4></div>
         <div className="rc-box">
           {card.jockey && <div className="rc-jockey">搭配騎手 <b>{card.jockey}</b></div>}
@@ -654,6 +655,7 @@ function RacingCardView({ card }: { card: RacingCard }) {
           )}
           <div className="rc-skill"><b>技能</b> {card.skill}</div>
           <div className="rc-no">{card.id}</div>
+        </div>
         </div>
       </div>
     </article>

@@ -65,14 +65,14 @@
 }
 .rc-shade {
   position: absolute; inset: 0; border-radius: 16px;
-  background: linear-gradient(180deg, rgba(5,8,16,0.34), transparent 30%, transparent 52%, rgba(5,8,16,0.82) 88%);
+  background: linear-gradient(180deg, rgba(5,8,16,0.42), rgba(5,8,16,0.2) 30%, rgba(5,8,16,0.2) 52%, rgba(5,8,16,0.85) 88%);
 }
 .rc-fxcanvas {
   position: absolute;
   inset: -11% -13%;
   width: 126%; height: 122%;
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
 }
 .rc-cssfx { position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 4; }
 .rc-cssfx i {
@@ -108,7 +108,7 @@
 .rc-r .rc-holo { opacity: calc(0.08 + var(--o) * 0.4); }
 
 .rc-frame {
-  position: absolute; inset: 0; border-radius: 16px; z-index: 5; pointer-events: none;
+  position: absolute; inset: 0; border-radius: 16px; z-index: 4; pointer-events: none;
   border: 3px solid #7fb2e5;
   box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25), inset 0 0 22px rgba(0,0,0,0.35);
 }
@@ -152,14 +152,18 @@
 }
 .rc-action small { color: var(--fxc); font-size: 9px; letter-spacing: 0.3em; }
 
-.rc-name { position: absolute; left: 12px; right: 12px; bottom: 31%; z-index: 6; }
+.rc-bottom {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.rc-name { padding: 0 4px; }
 .rc-name h4 {
   margin: 0; color: #fff; font-size: clamp(17px, 4.6vw, 23px); font-weight: 800;
   text-shadow: 0 2px 10px rgba(0,0,0,0.9); letter-spacing: 0.02em;
 }
 
 .rc-box {
-  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6;
+  position: relative;
   background: rgba(8, 12, 22, 0.72);
   border: 1px solid color-mix(in srgb, var(--fxc) 45%, transparent);
   border-radius: 12px;
