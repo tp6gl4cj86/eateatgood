@@ -1,0 +1,193 @@
+/* 小倉賽馬攻略卡片：遊戲卡面 + 閃膜 + Three.js 粒子（canvas 由 JS 繪製） */
+
+.rc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.rc-controls-sep { width: 14px; }
+.rc-btn {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: linear-gradient(180deg, #2a3550, #171e2e 55%, #101725);
+  color: #c9c2b4;
+  border: 0;
+  padding: 10px 20px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s, filter 0.15s, transform 0.1s;
+}
+.rc-btn:hover { color: #fff; filter: brightness(1.25); }
+.rc-btn:active { transform: scale(0.96); }
+.rc-btn-on {
+  background: linear-gradient(180deg, #ffe9a3, #c9a227 55%, #8a6d14);
+  color: #231a02;
+  filter: drop-shadow(0 0 10px rgba(247, 215, 116, 0.55));
+}
+.rc-btn-sort { font-size: 13px; padding: 8px 16px; min-height: 40px; }
+@media (min-width: 768px) {
+  .rc-btn { font-size: 13px; padding: 8px 18px; min-height: 38px; }
+}
+
+.rc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 18px;
+  padding: 10px 6px;
+}
+@media (min-width: 768px) { .rc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 24px; } }
+@media (min-width: 1100px) { .rc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.rc-card {
+  --px: 50; --py: 50; --rx: 0deg; --ry: 0deg; --o: 0;
+  position: relative;
+  aspect-ratio: 5 / 7;
+  perspective: 900px;
+}
+.rc-tilt {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s ease;
+  transform-style: preserve-3d;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+.rc-card:hover .rc-tilt { transition: transform 0.08s linear; }
+.rc-art {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: 16px;
+}
+.rc-shade {
+  position: absolute; inset: 0; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(5,8,16,0.34), transparent 30%, transparent 52%, rgba(5,8,16,0.82) 88%);
+}
+.rc-fxcanvas {
+  position: absolute;
+  inset: -11% -13%;
+  width: 126%; height: 122%;
+  pointer-events: none;
+  z-index: 3;
+}
+.rc-cssfx { position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 3; }
+.rc-cssfx i {
+  position: absolute; bottom: -6px; width: 6px; height: 6px; border-radius: 50%;
+  opacity: 0; animation: rc-rise 3.2s linear infinite;
+}
+@keyframes rc-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(-46vh); opacity: 0; }
+}
+
+/* 閃膜：屬性色澤 + 游標光斑 */
+.rc-holo {
+  position: absolute; inset: 0; border-radius: 16px; z-index: 4; pointer-events: none;
+  background:
+    radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+      color-mix(in srgb, var(--fxc) 55%, white) 0%, transparent 46%),
+    linear-gradient(115deg, transparent 30%,
+      color-mix(in srgb, var(--fxc) 42%, transparent) 45%,
+      rgba(255,255,255,0.28) 50%,
+      color-mix(in srgb, var(--fxc) 42%, transparent) 55%, transparent 70%);
+  background-size: 100% 100%, 220% 220%;
+  background-position: 0 0, calc(var(--px) * 1%) calc(var(--py) * 1%);
+  mix-blend-mode: screen;
+  opacity: calc(0.16 + var(--o) * 0.6);
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 62%, transparent 96%);
+}
+.rc-ssr .rc-holo { opacity: calc(0.3 + var(--o) * 0.7); }
+.rc-r .rc-holo { opacity: calc(0.08 + var(--o) * 0.4); }
+
+.rc-frame {
+  position: absolute; inset: 0; border-radius: 16px; z-index: 5; pointer-events: none;
+  border: 3px solid #7fb2e5;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25), inset 0 0 22px rgba(0,0,0,0.35);
+}
+.rc-sr .rc-frame { border-color: #b07fe8; }
+.rc-ssr .rc-frame {
+  border-color: #f2c94c;
+  box-shadow: inset 0 0 0 2px rgba(255,240,190,0.7), inset 0 0 26px rgba(242,201,76,0.35),
+    0 0 18px rgba(242,201,76,0.35);
+}
+
+.rc-top {
+  position: absolute; top: 8px; left: 10px; right: 10px; z-index: 6;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.rc-bp {
+  display: flex; flex-direction: column; line-height: 1;
+  color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+}
+.rc-bp small { font-size: 10px; letter-spacing: 0.18em; color: var(--fxc); font-weight: 700; }
+.rc-bp b { font-size: clamp(26px, 6vw, 38px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.rc-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rc-rarity {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: #231a02;
+  background: linear-gradient(180deg, #ffe9a3, #c9a227);
+  padding: 2px 8px; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.rc-sr .rc-rarity { background: linear-gradient(180deg, #e3ccff, #9a5fe0); color: #1d0b33; }
+.rc-r .rc-rarity { background: linear-gradient(180deg, #cfe6ff, #6ea8dd); color: #0a2238; }
+.rc-stars { color: #ffd83d; font-size: 12px; text-shadow: 0 1px 5px rgba(0,0,0,0.85); letter-spacing: 1px; }
+.rc-fxchip {
+  font-size: 11px; font-weight: 700; color: #fff;
+  background: color-mix(in srgb, var(--fxc) 62%, rgba(0,0,0,0.55));
+  padding: 2px 8px; border-radius: 999px; text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+}
+
+.rc-action {
+  position: absolute; left: 10px; top: 34%; z-index: 6;
+  writing-mode: vertical-rl;
+  color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.22em;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+}
+.rc-action small { color: var(--fxc); font-size: 9px; letter-spacing: 0.3em; }
+
+.rc-name { position: absolute; left: 12px; right: 12px; bottom: 31%; z-index: 6; }
+.rc-name h4 {
+  margin: 0; color: #fff; font-size: clamp(17px, 4.6vw, 23px); font-weight: 800;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.9); letter-spacing: 0.02em;
+}
+
+.rc-box {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6;
+  background: rgba(8, 12, 22, 0.72);
+  border: 1px solid color-mix(in srgb, var(--fxc) 45%, transparent);
+  border-radius: 12px;
+  padding: 8px 10px 7px;
+  color: #ede8dd;
+  backdrop-filter: blur(3px);
+}
+.rc-jockey { font-size: 12px; color: #c9c2b4; margin-bottom: 5px; }
+.rc-jockey b { color: #fff; }
+.rc-meta { font-size: 12px; color: #c9c2b4; margin: 2px 0 5px; }
+.rc-stats { display: grid; gap: 4px; margin-bottom: 6px; }
+.rc-statrow {
+  display: grid; grid-template-columns: 40px 1fr 46px; align-items: center; gap: 7px;
+  font-size: 11px; color: #c9c2b4;
+}
+.rc-statrow b { color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+.rc-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; }
+.rc-bar i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fxc) 55%, #fff), var(--fxc));
+}
+.rc-skill { font-size: 12px; line-height: 1.5; color: #f2eee6; }
+.rc-skill b { color: var(--fxc); margin-right: 4px; }
+.rc-no {
+  position: absolute; right: 10px; bottom: 5px;
+  font-size: 9px; letter-spacing: 0.14em; color: rgba(255,255,255,0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-tilt { transition: none; transform: none; }
+  .rc-cssfx i { animation: none; opacity: 0; }
+}

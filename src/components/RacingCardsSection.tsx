@@ -1,0 +1,430 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FX_COLOR,
+  FX_LABEL,
+  RACING_CARDS,
+  RacingCard,
+  RacingFx,
+  cardPower,
+} from '../data/racingCards';
+import './racingCards.css';
+
+/* ============================================================
+   Three.js 粒子特效：單一共用 WebGL renderer，逐卡渲染後複製到
+   各卡的 2D canvas（避免 13 個 WebGL context）。粒子依屬性配色，
+   一部分在卡面內升降飄移、一部分環繞卡片軌道飛行（前景大顆
+   半透明營造景深）。離屏卡片暫停；prefers-reduced-motion 停用；
+   WebGL 失敗時退回 CSS 粒子。
+   ============================================================ */
+
+interface FxEntry {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  fx: RacingFx;
+  color: string;
+  visible: boolean;
+  scene?: any;
+  camera?: any;
+  points?: any;
+  orbit?: any;
+  bolt?: any;
+  params?: Float32Array;
+  orbitParams?: Float32Array;
+  nextBolt: number;
+  boltUntil: number;
+}
+
+const fxEntries = new Set<FxEntry>();
+let threeMod: any = null;
+let renderer: any = null;
+let spriteTex: any = null;
+let rafId: number | null = null;
+let lastFrame = 0;
+let webglFailed = false;
+const failListeners = new Set<() => void>();
+
+const RISE_FX: RacingFx[] = ['fire', 'light', 'water', 'poison', 'dark', 'psychic'];
+const FALL_FX: RacingFx[] = ['ice', 'grass', 'rock', 'flying'];
+
+function makeSprite(THREE: any) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.35, 'rgba(255,255,255,0.65)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+function buildScene(THREE: any, entry: FxEntry) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1.35, 1.35, 1.85, -1.85, 0.1, 10);
+  camera.position.z = 5;
+  const color = new THREE.Color(entry.color);
+
+  // 卡面內粒子
+  const N = entry.fx === 'fire' ? 150 : 90;
+  const pos = new Float32Array(N * 3);
+  const params = new Float32Array(N * 4); // speed, driftPhase, sizeSeed, sway
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = (Math.random() * 2 - 1) * 1.15;
+    pos[i * 3 + 1] = (Math.random() * 2 - 1) * 1.65;
+    pos[i * 3 + 2] = Math.random() * 0.6;
+    params[i * 4] = 0.25 + Math.random() * 0.75;
+    params[i * 4 + 1] = Math.random() * Math.PI * 2;
+    params[i * 4 + 2] = Math.random();
+    params[i * 4 + 3] = 0.05 + Math.random() * 0.16;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color, size: entry.fx === 'dark' ? 0.34 : 0.11, map: spriteTex,
+    transparent: true, opacity: entry.fx === 'dark' ? 0.32 : 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+  });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  // 環繞卡片的軌道粒子（前景大顆、背面被卡面遮擋的景深感由 z 與透明度營造）
+  const M = 26;
+  const opos = new Float32Array(M * 3);
+  const oparams = new Float32Array(M * 3); // angle, speed, radiusJitter
+  for (let i = 0; i < M; i++) {
+    oparams[i * 3] = (i / M) * Math.PI * 2 + Math.random() * 0.3;
+    oparams[i * 3 + 1] = 0.25 + Math.random() * 0.45;
+    oparams[i * 3 + 2] = 0.92 + Math.random() * 0.22;
+  }
+  const ogeo = new THREE.BufferGeometry();
+  ogeo.setAttribute('position', new THREE.BufferAttribute(opos, 3));
+  const omat = new THREE.PointsMaterial({
+    color, size: 0.16, map: spriteTex, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+  });
+  const orbit = new THREE.Points(ogeo, omat);
+  scene.add(orbit);
+
+  // 電屬性：鋸齒閃電
+  let bolt: any = null;
+  if (entry.fx === 'bolt') {
+    const bgeo = new THREE.BufferGeometry();
+    bgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 3), 3));
+    bolt = new THREE.Line(
+      bgeo,
+      new THREE.LineBasicMaterial({ color: 0xfff6c9, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending }),
+    );
+    bolt.visible = false;
+    scene.add(bolt);
+  }
+
+  entry.scene = scene;
+  entry.camera = camera;
+  entry.points = points;
+  entry.orbit = orbit;
+  entry.bolt = bolt;
+  entry.params = params;
+  entry.orbitParams = oparams;
+}
+
+function regenBolt(entry: FxEntry) {
+  const attr = entry.bolt.geometry.getAttribute('position');
+  let x = (Math.random() * 2 - 1) * 0.7;
+  for (let i = 0; i < 9; i++) {
+    const y = 1.75 - (i / 8) * 3.1;
+    x += (Math.random() * 2 - 1) * 0.34;
+    attr.setXYZ(i, x, y, 0.8);
+  }
+  attr.needsUpdate = true;
+}
+
+function stepEntry(entry: FxEntry, t: number, dt: number) {
+  const pos = entry.points.geometry.getAttribute('position');
+  const params = entry.params!;
+  const dir = RISE_FX.includes(entry.fx) ? 1 : FALL_FX.includes(entry.fx) ? -1 : 0.18;
+  const speedMul = entry.fx === 'fire' ? 1.5 : entry.fx === 'bolt' ? 0.7 : 1;
+  for (let i = 0; i < pos.count; i++) {
+    let y = pos.getY(i) + dir * params[i * 4] * speedMul * dt;
+    if (y > 1.75) y = -1.75;
+    if (y < -1.75) y = 1.75;
+    const x = pos.getX(i) + Math.sin(t * 1.6 + params[i * 4 + 1]) * params[i * 4 + 3] * dt;
+    pos.setXY(i, x > 1.3 ? -1.3 : x < -1.3 ? 1.3 : x, y);
+  }
+  pos.needsUpdate = true;
+
+  const opos = entry.orbit.geometry.getAttribute('position');
+  const op = entry.orbitParams!;
+  for (let i = 0; i < opos.count; i++) {
+    op[i * 3] += op[i * 3 + 1] * dt;
+    const a = op[i * 3];
+    const r = op[i * 3 + 2];
+    opos.setXYZ(i, Math.cos(a) * 1.18 * r, Math.sin(a) * 1.62 * r, Math.sin(a) * 0.9);
+  }
+  opos.needsUpdate = true;
+
+  if (entry.bolt) {
+    if (t > entry.nextBolt) {
+      regenBolt(entry);
+      entry.bolt.visible = true;
+      entry.boltUntil = t + 0.14;
+      entry.nextBolt = t + 1.6 + Math.random() * 2.2;
+    } else if (t > entry.boltUntil) {
+      entry.bolt.visible = false;
+    }
+  }
+}
+
+function fxLoop(now: number) {
+  rafId = null;
+  if (now - lastFrame < 33) {
+    rafId = requestAnimationFrame(fxLoop);
+    return;
+  }
+  const dt = Math.min(0.05, (now - lastFrame) / 1000 || 0.033);
+  lastFrame = now;
+  const t = now / 1000;
+  let anyVisible = false;
+  fxEntries.forEach((entry) => {
+    if (!entry.visible || !entry.scene) return;
+    anyVisible = true;
+    stepEntry(entry, t, dt);
+    renderer.render(entry.scene, entry.camera);
+    entry.ctx.clearRect(0, 0, entry.canvas.width, entry.canvas.height);
+    entry.ctx.drawImage(renderer.domElement, 0, 0, entry.canvas.width, entry.canvas.height);
+  });
+  if (anyVisible) rafId = requestAnimationFrame(fxLoop);
+}
+
+function kickLoop() {
+  if (rafId == null && renderer) rafId = requestAnimationFrame(fxLoop);
+}
+
+async function ensureThree() {
+  if (threeMod || webglFailed) return;
+  try {
+    threeMod = await import('three');
+    renderer = new threeMod.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true });
+    renderer.setSize(300, 420);
+    renderer.setClearColor(0x000000, 0);
+    spriteTex = makeSprite(threeMod);
+    fxEntries.forEach((e) => { if (!e.scene) buildScene(threeMod, e); });
+    kickLoop();
+  } catch {
+    webglFailed = true;
+    failListeners.forEach((fn) => fn());
+  }
+}
+
+function CardFxCanvas({ card }: { card: RacingCard }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(webglFailed);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { setFailed(true); return; }
+    const entry: FxEntry = {
+      canvas, ctx, fx: card.fx, color: FX_COLOR[card.fx],
+      visible: false, nextBolt: 0, boltUntil: 0,
+    };
+    fxEntries.add(entry);
+    const onFail = () => setFailed(true);
+    failListeners.add(onFail);
+    const io = new IntersectionObserver(
+      (es) => { entry.visible = es[0].isIntersecting; if (entry.visible) kickLoop(); },
+      { rootMargin: '80px' },
+    );
+    io.observe(canvas);
+    if (threeMod && !entry.scene) buildScene(threeMod, entry);
+    void ensureThree();
+    return () => {
+      io.disconnect();
+      failListeners.delete(onFail);
+      fxEntries.delete(entry);
+      entry.scene?.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+    };
+  }, [card.fx]);
+
+  if (failed) {
+    // CSS 退回粒子
+    return (
+      <div className="rc-cssfx" aria-hidden="true">
+        {Array.from({ length: 14 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: `${(i * 41 + 13) % 94}%`,
+              animationDelay: `${-((i * 37) % 30) / 10}s`,
+              background: FX_COLOR[card.fx],
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
+  return <canvas ref={ref} className="rc-fxcanvas" width={300} height={420} aria-hidden="true" />;
+}
+
+/* ================= 卡片 ================= */
+
+function stars(place: number | null): string {
+  if (place == null) return '☆☆☆☆☆';
+  const s = place >= 70 ? 5 : place >= 55 ? 4.5 : place >= 45 ? 4 : place >= 35 ? 3.5 : 3;
+  const f = Math.floor(s);
+  return '★'.repeat(f) + (s > f ? '☆' : '') + '☆'.repeat(5 - Math.ceil(s));
+}
+
+function RacingCardView({ card }: { card: RacingCard }) {
+  const wrapRef = useRef<HTMLElement>(null);
+  const power = cardPower(card);
+  const color = FX_COLOR[card.fx];
+
+  const onPointer = (e: React.PointerEvent) => {
+    const el = wrapRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * 100;
+    const py = ((e.clientY - r.top) / r.height) * 100;
+    el.style.setProperty('--px', px.toFixed(1));
+    el.style.setProperty('--py', py.toFixed(1));
+    el.style.setProperty('--rx', ((50 - py) / 6).toFixed(2) + 'deg');
+    el.style.setProperty('--ry', ((px - 50) / 6).toFixed(2) + 'deg');
+    el.style.setProperty('--o', '1');
+  };
+  const onLeave = () => {
+    const el = wrapRef.current;
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--o', '0');
+  };
+
+  return (
+    <article
+      ref={wrapRef}
+      className={`rc-card rc-${card.rarity.toLowerCase()}`}
+      style={{ ['--fxc' as any]: color }}
+      onPointerMove={onPointer}
+      onPointerLeave={onLeave}
+      aria-label={`${card.name} ${card.rarity} ${FX_LABEL[card.fx]}屬性卡`}
+    >
+      <div className="rc-tilt">
+        <img className="rc-art" src={card.img} alt={`${card.name} 角色插圖`} loading="lazy" />
+        <div className="rc-shade" aria-hidden="true" />
+        <CardFxCanvas card={card} />
+        <div className="rc-holo" aria-hidden="true" />
+        <div className="rc-frame" aria-hidden="true" />
+        <div className="rc-top">
+          <div className="rc-bp">
+            <small>BP</small>
+            <b>{power ?? '—'}</b>
+          </div>
+          <div className="rc-badges">
+            <span className="rc-rarity">{card.rarity}</span>
+            <span className="rc-stars">{stars(card.place)}</span>
+            <span className="rc-fxchip">{FX_LABEL[card.fx]}{card.rarity === 'SSR' ? '・閃卡' : ''}</span>
+          </div>
+        </div>
+        <div className="rc-action"><small>ACTION</small> {card.action}</div>
+        <div className="rc-name"><h4>{card.name}</h4></div>
+        <div className="rc-box">
+          {card.jockey && <div className="rc-jockey">搭配騎手 <b>{card.jockey}</b></div>}
+          {card.win == null ? (
+            <p className="rc-meta">勝率／複勝率：尚未確認</p>
+          ) : (
+            <div className="rc-stats">
+              <div className="rc-statrow"><span>勝率</span><div className="rc-bar"><i style={{ width: `${card.win}%` }} /></div><b>{card.win.toFixed(1)}%</b></div>
+              <div className="rc-statrow"><span>複勝率</span><div className="rc-bar"><i style={{ width: `${card.place}%` }} /></div><b>{card.place!.toFixed(1)}%</b></div>
+            </div>
+          )}
+          <div className="rc-skill"><b>技能</b> {card.skill}</div>
+          <div className="rc-no">{card.id}</div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ================= 區塊 ================= */
+
+type Filter = 'all' | 'horse' | 'jockey' | 'ssr';
+type SortKey = 'power' | 'place' | 'win';
+
+const FILTERS: Array<{ id: Filter; label: string }> = [
+  { id: 'all', label: '全部' },
+  { id: 'horse', label: '馬匹' },
+  { id: 'jockey', label: '騎手' },
+  { id: 'ssr', label: '只看 SSR' },
+];
+const SORTS: Array<{ id: SortKey; label: string }> = [
+  { id: 'power', label: 'BP 戰力' },
+  { id: 'place', label: '複勝率' },
+  { id: 'win', label: '勝率' },
+];
+
+export function RacingCardsSection() {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<SortKey>('power');
+
+  const cards = useMemo(() => {
+    const list = RACING_CARDS.filter((c) =>
+      filter === 'all' ? true : filter === 'ssr' ? c.rarity === 'SSR' : c.kind === filter,
+    );
+    const val = (c: RacingCard) =>
+      sort === 'power' ? cardPower(c) ?? -1 : sort === 'place' ? c.place ?? -1 : c.win ?? -1;
+    return [...list].sort((a, b) => val(b) - val(a));
+  }, [filter, sort]);
+
+  return (
+    <div className="mt-8 md:mt-10">
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-[#C9C2B4] mb-1">
+            2027/02/27 · 小倉賽馬場
+          </p>
+          <h3 className="font-serif text-[1.4rem] sm:text-2xl font-semibold text-[#F2EEE6]">
+            小倉賽馬攻略卡片
+          </h3>
+          <p className="text-[15px] md:text-xs text-[#9A9384] mt-1">
+            2026 海洋錦標與小倉冬季重賞主角；當天出馬表比賽前幾天才公布，先認識角色怎麼打。
+          </p>
+        </div>
+      </div>
+
+      <div className="rc-controls" role="group" aria-label="卡片篩選">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={filter === f.id}
+            className={`rc-btn${filter === f.id ? ' rc-btn-on' : ''}`}
+            onClick={() => setFilter(f.id)}
+          >
+            {f.label}
+          </button>
+        ))}
+        <span className="rc-controls-sep" aria-hidden="true" />
+        {SORTS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={sort === s.id}
+            className={`rc-btn rc-btn-sort${sort === s.id ? ' rc-btn-on' : ''}`}
+            onClick={() => setSort(s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="rc-grid">
+        {cards.map((c) => (
+          <RacingCardView key={c.id} card={c} />
+        ))}
+      </div>
+    </div>
+  );
+}

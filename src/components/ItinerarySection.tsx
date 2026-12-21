@@ -9,7 +9,7 @@ import {
   TrainFront,
   Users,
 } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useSeenOnce } from '../hooks/useReveal';
 import { CATEGORY_COLORS } from '../data/dayVisuals';
 import {
@@ -21,6 +21,7 @@ import {
   DailyForecastItem,
   TemperatureUnit,
 } from '../hooks/useKyushuWeather';
+const RacingCardsSection = lazy(() => import('./RacingCardsSection').then(m => ({ default: m.RacingCardsSection })));
 
 interface ItinerarySectionProps {
   selectedDay: number | 'all';
@@ -443,6 +444,8 @@ export function ItinerarySection({
                     )}
                   </div>
                 </div>
+                {/* Day 5（2027/02/27 小倉賽馬場）專屬：賽馬攻略卡片 */}
+                {day.dayNumber === 5 && (<Suspense fallback={null}><RacingCardsSection /></Suspense>)}
               </article>
             );
           })}
