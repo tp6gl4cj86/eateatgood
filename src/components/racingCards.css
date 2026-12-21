@@ -195,5 +195,32 @@
 }
 
 /* 陀螺儀模式：傾斜由 JS lerp 平滑，CSS transition 縮短避免拖尾 */
-.rc-gyro-on .rc-tilt { transition: transform 0.05s linear; }
+.rc-gyro-on .rc-tilt { transition: transform 0.03s linear; }
 .rc-btn-gyro { font-size: 13px; padding: 8px 16px; min-height: 40px; }
+
+/* iOS 陀螺儀詢問彈窗：遊戲風斜切金屬卡 */
+.rc-gyro-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(4, 7, 14, 0.72);
+  backdrop-filter: blur(3px);
+}
+.rc-gyro-modal {
+  width: min(360px, 100%);
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+  background: linear-gradient(180deg, #232f4a, #121a2b 60%, #0c1220);
+  border: 1px solid rgba(247, 215, 116, 0.45);
+  box-shadow: 0 0 28px rgba(247, 215, 116, 0.28), 0 22px 50px rgba(0, 0, 0, 0.6);
+  padding: 22px 22px 18px;
+  text-align: center;
+  color: #f2eee6;
+}
+.rc-gyro-quest {
+  margin: 0 0 8px; font-size: 11px; font-weight: 800;
+  letter-spacing: 0.22em; color: #f7d774;
+}
+.rc-gyro-modal h4 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+.rc-gyro-desc { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #c9c2b4; }
+.rc-gyro-actions { display: flex; gap: 10px; justify-content: center; }
+.rc-gyro-actions .rc-btn { min-width: 112px; }

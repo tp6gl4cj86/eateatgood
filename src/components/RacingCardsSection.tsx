@@ -395,11 +395,15 @@ function CardFxCanvas({ card }: { card: RacingCard }) {
 
 /* ============================================================
    手機陀螺儀傾斜：DeviceOrientationEvent beta/gamma 驅動卡片
-   3D 傾斜與閃膜光澤（手機沒有 hover）。iOS 需手勢授權
-   requestPermission；Android 直接監聽。啟用時第一筆姿態為
-   校正中心，角度 clamp + lerp 平滑；pointer hover/拖曳中的
-   卡片跳過不覆寫；prefers-reduced-motion 不啟用。
+   3D 傾斜與閃膜光澤（手機沒有 hover）。Android 進分頁預設
+   開啟（不需授權）；iOS 需手勢授權 requestPermission，進
+   分頁跳遊戲風彈窗詢問，選擇記在 localStorage 不重複跳。
+   啟用時第一筆姿態為校正中心，角度 clamp + lerp 平滑；
+   pointer hover/拖曳中的卡片跳過不覆寫；
+   prefers-reduced-motion 不啟用。
    ============================================================ */
+
+const GYRO_PREF_KEY = 'eateatgood-gyro-pref'; // 'granted' | 'declined'
 
 const gyroCards = new Set<HTMLElement>();
 let gyroTarget = { rx: 0, ry: 0, px: 50, py: 50 };
@@ -419,19 +423,22 @@ function onDeviceOrientation(e: DeviceOrientationEvent) {
   const angle = (window.screen?.orientation?.angle ?? 0) % 360;
   if (angle === 90) { const t = dBeta; dBeta = -dGamma; dGamma = t; }
   else if (angle === 270 || angle === -90) { const t = dBeta; dBeta = dGamma; dGamma = -t; }
-  dBeta = clamp(dBeta, -28, 28);
-  dGamma = clamp(dGamma, -28, 28);
+  // 小死區避免手持微抖；clamp 放寬、係數加大，傾斜與閃膜移動更明顯
+  if (Math.abs(dBeta) < 0.8) dBeta = 0;
+  if (Math.abs(dGamma) < 0.8) dGamma = 0;
+  dBeta = clamp(dBeta, -32, 32);
+  dGamma = clamp(dGamma, -32, 32);
   gyroTarget = {
-    rx: -dBeta * 0.38,
-    ry: dGamma * 0.38,
-    px: 50 + dGamma * 1.6,
-    py: 50 + dBeta * 1.6,
+    rx: -dBeta * 0.5, // 最大約 ±16°
+    ry: dGamma * 0.5,
+    px: clamp(50 + dGamma * 2.4, 0, 100),
+    py: clamp(50 + dBeta * 2.4, 0, 100),
   };
 }
 
 function gyroLoop() {
   gyroRaf = requestAnimationFrame(gyroLoop);
-  const k = 0.09; // lerp 平滑，避免抖動
+  const k = 0.16; // lerp 平滑兼靈敏，避免抖動又不拖尾
   gyroCurrent = {
     rx: gyroCurrent.rx + (gyroTarget.rx - gyroCurrent.rx) * k,
     ry: gyroCurrent.ry + (gyroTarget.ry - gyroCurrent.ry) * k,
@@ -444,7 +451,7 @@ function gyroLoop() {
     el.style.setProperty('--py', gyroCurrent.py.toFixed(1));
     el.style.setProperty('--rx', gyroCurrent.rx.toFixed(2) + 'deg');
     el.style.setProperty('--ry', gyroCurrent.ry.toFixed(2) + 'deg');
-    el.style.setProperty('--o', '0.85');
+    el.style.setProperty('--o', '1');
   });
 }
 
@@ -475,30 +482,73 @@ type GyroState = 'idle' | 'on' | 'denied' | 'unsupported';
 
 function useGyroTilt() {
   const [state, setState] = useState<GyroState>('idle');
+  const [showPrompt, setShowPrompt] = useState(false);
   const supported =
     typeof window !== 'undefined' &&
     'DeviceOrientationEvent' in window &&
     window.matchMedia('(pointer: coarse)').matches &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // iOS Safari 才有 requestPermission；Android 不需授權
+  const needsPermission =
+    supported &&
+    typeof (window.DeviceOrientationEvent as any)?.requestPermission === 'function';
 
-  useEffect(() => () => stopGyro(), []); // 離開分頁移除監聽
+  const remember = (pref: 'granted' | 'declined') => {
+    try { localStorage.setItem(GYRO_PREF_KEY, pref); } catch { /* 隱私模式忽略 */ }
+  };
+  const remembered = (): string | null => {
+    try { return localStorage.getItem(GYRO_PREF_KEY); } catch { return null; }
+  };
 
-  const toggle = async () => {
-    if (state === 'on') { stopGyro(); setState('idle'); return; }
+  // 進賽馬分頁：Android 預設開啟；iOS 依記住的選擇決定直接開或跳彈窗
+  useEffect(() => {
+    if (!supported) return () => stopGyro();
+    if (!needsPermission) {
+      startGyro();
+      setState('on');
+    } else if (remembered() === 'granted') {
+      startGyro(); // 之前同意過，不再跳彈窗
+      setState('on');
+    } else if (remembered() !== 'declined') {
+      setShowPrompt(true); // 第一次進來才詢問
+    }
+    return () => stopGyro(); // 離開分頁移除監聽
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const enable = async (): Promise<boolean> => {
     try {
       const DOE = window.DeviceOrientationEvent as any;
       if (typeof DOE?.requestPermission === 'function') {
         const res = await DOE.requestPermission(); // iOS Safari 手勢授權
-        if (res !== 'granted') { setState('denied'); return; }
+        if (res !== 'granted') { remember('declined'); setState('denied'); return false; }
+        remember('granted');
       }
       startGyro();
       setState('on');
+      return true;
     } catch {
       setState('denied'); // 靜默退回觸控拖曳
+      return false;
     }
   };
 
-  return { state, supported, toggle };
+  const acceptPrompt = async () => {
+    setShowPrompt(false);
+    await enable();
+  };
+
+  const declinePrompt = () => {
+    remember('declined'); // 不再跳彈窗，只留按鈕手動開
+    setShowPrompt(false);
+  };
+
+  const toggle = async () => {
+    if (state === 'on') { stopGyro(); setState('idle'); return; }
+    await enable();
+  };
+
+  return { state, supported, toggle, showPrompt, acceptPrompt, declinePrompt };
 }
 
 /* ================= 卡片 ================= */
@@ -658,7 +708,7 @@ export function RacingCardsSection() {
               className={`rc-btn rc-btn-gyro${gyro.state === 'on' ? ' rc-btn-on' : ''}`}
               onClick={() => void gyro.toggle()}
             >
-              {gyro.state === 'on' ? '陀螺儀開啟中' : gyro.state === 'denied' ? '陀螺儀未授權' : '開啟陀螺儀'}
+              {gyro.state === 'on' ? '陀螺儀開啟中・點按關閉' : gyro.state === 'denied' ? '陀螺儀未授權・點按重試' : '開啟陀螺儀'}
             </button>
           </>
         )}
@@ -675,6 +725,26 @@ export function RacingCardsSection() {
           </button>
         ))}
       </div>
+
+      {gyro.showPrompt && (
+        <div className="rc-gyro-overlay" role="dialog" aria-modal="true" aria-labelledby="rc-gyro-title">
+          <div className="rc-gyro-modal">
+            <p className="rc-gyro-quest">SIDE QUEST · 陀螺儀</p>
+            <h4 id="rc-gyro-title">開啟陀螺儀？</h4>
+            <p className="rc-gyro-desc">
+              傾斜手機就能讓賽馬卡跟著轉、閃膜光澤跟著跑。開啟後系統會再詢問一次授權。
+            </p>
+            <div className="rc-gyro-actions">
+              <button type="button" className="rc-btn rc-btn-on" onClick={() => void gyro.acceptPrompt()}>
+                開啟
+              </button>
+              <button type="button" className="rc-btn" onClick={gyro.declinePrompt}>
+                不用
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className={`rc-grid${gyro.state === 'on' ? ' rc-gyro-on' : ''}`}>
         {cards.map((c) => (
