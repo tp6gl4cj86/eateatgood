@@ -6,6 +6,14 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 18px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(11, 18, 32, 0.95);
+  padding: 10px 0;
+}
+@media (min-width: 768px) {
+  .rc-controls { top: 64px; }
 }
 .rc-controls-sep { width: 14px; }
 .rc-btn {

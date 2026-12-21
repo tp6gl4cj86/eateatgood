@@ -11,7 +11,7 @@ import {
   Plane,
   Trophy,
 } from 'lucide-react';
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ItineraryTabIcon,
   OverviewTabIcon,
@@ -151,6 +151,16 @@ export default function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  const dayRailRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (activeTab.type !== 'day') return;
+    const rail = dayRailRef.current;
+    const btn = rail?.querySelector<HTMLElement>(`[data-day="${activeTab.day}"]`);
+    if (rail && btn) {
+      rail.scrollTo({ left: Math.max(0, btn.offsetLeft - 12), behavior: 'smooth' });
+    }
+  }, [activeTab]);
 
   const mobileTabIndex = (
     ['overview', 'day', 'rail-map', 'racing', 'stay'] as const
@@ -496,13 +506,14 @@ export default function App() {
       {/* Concise Departure Countdown Strip */}
       <TripCountdownBar />
 
-      {/* Sticky Floating Quick Day Switcher Rail (top-0 on mobile, top-16 on desktop) */}
+      {/* Day rail: itinerary page only */}
+      {activeTab.type === 'day' && (
       <div
         role="tablist"
         aria-label="每日行程置頂快速切換"
         className="sticky top-0 md:top-16 z-30 w-full min-w-0 bg-[#0E1626]/95 backdrop-blur-md border-b border-white/10"
       >
-        <div className="max-w-[1180px] mx-auto px-3 sm:px-6 md:px-10 h-12 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div ref={dayRailRef} className="max-w-[1180px] mx-auto px-3 sm:px-6 md:px-10 h-12 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {/* Dedicated Day 0 – Day 6 Tabs */}
           {DAYS_ITINERARY.map((day) => {
             const isActive = currentDayValue === day.dayNumber;
@@ -510,6 +521,7 @@ export default function App() {
             return (
               <button
                 key={day.dayNumber}
+                data-day={day.dayNumber}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
@@ -552,6 +564,7 @@ export default function App() {
           </button>
         </div>
       </div>
+      )}
 
       {/* Dedicated Tab Content Area */}
       <main className="flex-1 min-w-0 w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">

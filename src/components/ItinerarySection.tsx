@@ -153,7 +153,7 @@ export function ItinerarySection({
         </div>
 
         {/* Sub-Toolbar: Category Filter & 19:00 Teammate Focus Mode */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-6 border-b border-white/10 min-w-0">
+        <div className="sticky top-12 md:top-28 z-20 bg-[#0B1220]/95 flex flex-col md:flex-row md:items-center justify-between gap-3 py-3 border-b border-white/10 min-w-0">
           <div
             className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 w-full md:w-auto min-w-0"
             role="group"
