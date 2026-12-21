@@ -911,7 +911,7 @@ function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card
           <div className="rc-badges">
             <span className="rc-rarity">{card.rarity}</span>
             <span className="rc-stars">{stars(card.place)}</span>
-            <span className="rc-fxchip">{FX_LABEL[card.fx]}{card.rarity === 'SSR' ? '・閃卡' : ''}</span>
+            <span className="rc-fxchip">{FX_LABEL[card.fx]}</span>
           </div>
         </div>
         <div className="rc-bottom">
