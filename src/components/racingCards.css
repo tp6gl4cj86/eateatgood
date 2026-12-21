@@ -321,19 +321,24 @@
 .rc-analysis p { margin: 0; }
 .rc-analysis b { color: #ffe9a3; }
 
-/* 全螢幕人物突出層：同圖放大、邊緣羽化、浮在卡面前方，傾斜時視差移動 */
+/* 全螢幕人物突出層：固定貼著卡片一起傾斜（不做視差漂移），
+   只讓角色上半身探出卡框，下半部淡出不擋文字 */
 .rc-popart {
   position: absolute;
-  inset: -13% -9% -4%;
-  width: 118%;
-  height: 117%;
+  inset: -10% -6% 0;
+  width: 112%;
+  height: 110%;
   object-fit: cover;
   z-index: 6;
   pointer-events: none;
-  transform: translateZ(52px)
-    translateX(calc((var(--px) - 50) * -0.24px))
-    translateY(calc((var(--py) - 50) * -0.18px));
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 52%, transparent 76%);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 52%, transparent 76%);
-  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.65)) saturate(1.12);
+  transform: translateZ(22px);
+  -webkit-mask-image:
+    radial-gradient(ellipse 66% 52% at 50% 34%, #000 50%, transparent 74%),
+    linear-gradient(180deg, #000 52%, transparent 74%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 66% 52% at 50% 34%, #000 50%, transparent 74%),
+    linear-gradient(180deg, #000 52%, transparent 74%);
+  mask-composite: intersect;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55)) saturate(1.1);
 }
