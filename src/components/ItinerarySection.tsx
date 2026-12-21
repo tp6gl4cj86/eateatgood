@@ -168,7 +168,7 @@ export function ItinerarySection({
                   onClick={() => setCategoryFilter(cat.id)}
                   className={`game-chip px-4 min-h-[48px] md:min-h-0 md:py-2 text-[16px] md:text-xs font-medium border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'pill-gradient text-white border-transparent'
+                      ? 'bg-gradient-to-b from-[#ffe9a3] to-[#c9a227] text-[#231a02] font-semibold border-transparent'
                       : 'bg-[#171E2E] text-[#C9C2B4] border-white/10 hover:border-[#F7D774] hover:text-white'
                   }`}
                 >

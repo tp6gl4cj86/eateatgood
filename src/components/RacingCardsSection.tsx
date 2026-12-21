@@ -875,20 +875,8 @@ function useGyroTilt() {
   };
 
   // 進賽馬分頁：Android 預設開啟；iOS 依記住的選擇決定直接開或跳彈窗
-  useEffect(() => {
-    if (!supported) return () => stopGyro();
-    if (!needsPermission) {
-      startGyro();
-      setState('on');
-    } else if (remembered() === 'granted') {
-      startGyro(); // 之前同意過，不再跳彈窗
-      setState('on');
-    } else if (remembered() !== 'declined') {
-      setShowPrompt(true); // 第一次進來才詢問
-    }
-    return () => stopGyro(); // 離開分頁移除監聽
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // 陀螺儀預設關，使用者點開關才啟用
+  useEffect(() => () => stopGyro(), []);
 
   const enable = async (): Promise<boolean> => {
     try {
@@ -1141,7 +1129,7 @@ const SORTS: Array<{ id: SortKey; label: string }> = [
 
 export function RacingCardsSection() {
   const gyro = useGyroTilt();
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>('horse');
   const [sort, setSort] = useState<SortKey>('power');
   const [preview, setPreview] = useState<{ card: RacingCard; rect: DOMRect } | null>(null);
 

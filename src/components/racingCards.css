@@ -32,7 +32,7 @@
 }
 .rc-btn:hover { color: #fff; filter: brightness(1.25); }
 .rc-btn:active { transform: scale(0.96); }
-.rc-btn-on {
+.rc-btn-on, .rc-btn-on:hover {
   background: linear-gradient(180deg, #ffe9a3, #c9a227 55%, #8a6d14);
   color: #231a02;
   box-shadow: 0 0 14px rgba(247, 215, 116, 0.45);
