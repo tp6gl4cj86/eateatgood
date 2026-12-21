@@ -1241,14 +1241,25 @@ export function RacingCardsSection() {
 
       {gyro.supported &&
         createPortal(
-          <button
-            type="button"
-            className="rc-gyro-reset"
-            onClick={() => void gyro.reset()}
-            aria-label="重置陀螺儀"
-          >
-            ⟳ 重置陀螺儀
-          </button>,
+          <div className="rc-gyro-bar">
+            <button
+              type="button"
+              className="rc-gyro-reset"
+              onClick={() => void gyro.reset()}
+              aria-label="重置陀螺儀"
+            >
+              ⟳ 重置陀螺儀
+            </button>
+            <button
+              type="button"
+              className={`rc-gyro-reset rc-gyro-toggle${gyro.state === 'on' ? ' rc-gyro-on' : ''}`}
+              onClick={() => void gyro.toggle()}
+              aria-label="陀螺儀開關"
+              aria-pressed={gyro.state === 'on'}
+            >
+              陀螺儀 {gyro.state === 'on' ? '開' : '關'}
+            </button>
+          </div>,
           document.body,
         )}
 

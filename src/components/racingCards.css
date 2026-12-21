@@ -336,11 +336,15 @@
 }
 
 /* 懸浮金色重置陀螺儀按鈕 */
-.rc-gyro-reset {
+.rc-gyro-bar {
   position: fixed;
   right: 14px;
   bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
+  display: flex;
+  gap: 8px;
+}
+.rc-gyro-reset {
   border: 1px solid rgba(255, 233, 163, 0.85);
   background: linear-gradient(180deg, #ffe9a3, #c9a227);
   color: #231a02;
@@ -354,8 +358,10 @@
 }
 .rc-gyro-reset:active { transform: scale(0.96); }
 @media (min-width: 768px) {
-  .rc-gyro-reset { bottom: 24px; }
+  .rc-gyro-bar { bottom: 24px; }
 }
+.rc-gyro-toggle { background: linear-gradient(180deg, #3a4358, #232b3d); color: #c9c2b4; border-color: rgba(255,233,163,0.4); box-shadow: 0 10px 24px rgba(0,0,0,0.5); }
+.rc-gyro-toggle.rc-gyro-on { background: linear-gradient(180deg, #ffe9a3, #c9a227); color: #231a02; }
 
 /* 文字層永遠在人物突出層之上 */
 .rc-top, .rc-bottom { z-index: 7; }
