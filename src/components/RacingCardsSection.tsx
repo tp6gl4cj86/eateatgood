@@ -91,6 +91,12 @@ const FX_THEME: Record<RacingFx, FxTheme> = {
   dark:    { shape: 'wisp',    dir: 1,  drift: 13, orbit: 8, size: [0.44, 0.76], speed: [0.36, 0.7],  sway: 0.26, spin: 0.8 },
   water:   { shape: 'rain',    dir: -1, drift: 36, orbit: 0, size: [0.3, 0.52],  speed: [1.6, 2.6],  sway: 0,    spin: 0, motion: 'rain' },
   poison:  { shape: 'bubble',  dir: 1,  drift: 15, orbit: 7, size: [0.36, 0.66], speed: [0.45, 0.9],  sway: 0.22, spin: 0.5, twinkle: true },
+  fairy:   { shape: 'star',    dir: -1, drift: 16, orbit: 8, size: [0.32, 0.58], speed: [0.4, 0.8],   sway: 0.3,  spin: 1.6, twinkle: true },
+  fighting:{ shape: 'spark',   dir: -1, drift: 15, orbit: 6, size: [0.34, 0.6],  speed: [0.9, 1.6],   sway: 0.1,  spin: 2.4, twinkle: true },
+  ground:  { shape: 'rock',    dir: -1, drift: 14, orbit: 5, size: [0.3, 0.54],  speed: [0.8, 1.4],   sway: 0.08, spin: 2.2 },
+  ghost:   { shape: 'wisp',    dir: 1,  drift: 12, orbit: 8, size: [0.42, 0.72], speed: [0.35, 0.7],  sway: 0.28, spin: 0.7, twinkle: true },
+  normal:  { shape: 'ring',    dir: -1, drift: 12, orbit: 6, size: [0.34, 0.6],  speed: [0.4, 0.75],  sway: 0.2,  spin: 1.2, twinkle: true },
+  bug:     { shape: 'leaf',    dir: -1, drift: 14, orbit: 7, size: [0.34, 0.6],  speed: [0.5, 0.95],  sway: 0.45, spin: 2.0 },
 };
 
 function makeSprite(THREE: any) {
@@ -290,6 +296,12 @@ const FX_SHADER_MODE: Record<RacingFx, { mode: number; intensity: number; speed:
   water:   { mode: 2, intensity: 0.65, speed: 0.8 },
   flying:  { mode: 2, intensity: 0.6,  speed: 1.1 },
   rock:    { mode: 2, intensity: 0.55, speed: 0.7 },
+  fairy:   { mode: 2, intensity: 0.85, speed: 1.1 },
+  fighting:{ mode: 0, intensity: 0.9,  speed: 1.4 },
+  ground:  { mode: 0, intensity: 0.7,  speed: 0.8 },
+  ghost:   { mode: 0, intensity: 0.8,  speed: 0.7 },
+  normal:  { mode: 2, intensity: 0.55, speed: 0.8 },
+  bug:     { mode: 2, intensity: 0.6,  speed: 1.0 },
 };
 
 const FX_VERTEX = /* glsl */ `
@@ -507,7 +519,7 @@ function buildScene(THREE: any, entry: FxEntry) {
 
   // 岩石：卡片周圍擴散震波
   let waves: any[] = [];
-  if (entry.fx === 'rock') {
+  if (entry.fx === 'rock' || entry.fx === 'ground') {
     for (let i = 0; i < 3; i++) {
       const wm = new THREE.SpriteMaterial({
         map: shapeTex.ring, color: new THREE.Color(0xd8b878).multiplyScalar(1.4),
@@ -1166,11 +1178,10 @@ export function RacingCardsSection() {
       <div className="rc-analysis">
         <p className="rc-analysis-head">菠蘿簡評 · 誰更有力</p>
         <p>
-          小倉直線只有 293m，先行馬最吃香。<b>◎ ルガル</b>先行＋複勝率 59%，場地加成下最穩；
-          <b>○ ママコチャ</b>同樣先行，配川田將雅，G1 實績壓陣。
-          <b>▲ レイピア</b>複勝率 75% 全組最高、進前三最保險，但差し在小倉要提早發動；
-          <b>△ ジョスラン</b>勝率 33% 最高又配ルメール，展開順了能一口氣差し切り。
-          ペアポルックス末腳最速，可惜差し加短直線，比較吃虧。
+          小倉直線只有 293m，逃げ・先行最吃香。<b>◎ フリッカージャブ</b>先行＋勝率 53.8%，北九州記念就在小倉贏的；
+          <b>○ ピューロマジック</b>逃げ馬 G1 冠軍，搶到領先很難追。
+          <b>▲ ルガル</b>先行穩定、複勝率 59%；<b>△ レイピア</b>複勝率 75% 進前三最保險，但差し要提早發動。
+          ケイアイセナ也是逃げ，小倉大賞典只輸一個馬頭，別漏看。
         </p>
       </div>
 
