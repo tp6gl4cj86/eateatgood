@@ -41,7 +41,7 @@ const ROUTES: RouteConnectionConfig[] = [
     expressTrainName: 'JR 特急 Sonic（音速號）',
     approxDuration: '約 45–50 分鐘',
     seatTag: '自由席即可',
-    accentColor: '#1E3A5F',
+    accentColor: '#F7D774',
     labelX: 300,
     labelY: 118,
     anchorX: 309,
@@ -59,7 +59,7 @@ const ROUTES: RouteConnectionConfig[] = [
     expressTrainName: '觀光特急「由布院之森」',
     approxDuration: '約 2 小時 15 分',
     seatTag: '全車指定席',
-    accentColor: '#B43E2B',
+    accentColor: '#FF7A59',
     isDashed: true,
     labelX: 344,
     labelY: 200,
@@ -78,7 +78,7 @@ const ROUTES: RouteConnectionConfig[] = [
     expressTrainName: '九州新幹線 Sakura / Tsubame',
     approxDuration: '約 35–40 分鐘',
     seatTag: '建議預劃指定席',
-    accentColor: '#1E3A5F',
+    accentColor: '#F7D774',
     labelX: 168,
     labelY: 296,
     anchorX: 237,
@@ -98,7 +98,7 @@ const HAKATA_AIRPORT_ROUTE: RouteConnectionConfig = {
   expressTrainName: '機場計程車 / 直達巴士',
   approxDuration: '約 10–15 分鐘',
   seatTag: '博多出發樞紐',
-  accentColor: '#1E3A5F',
+  accentColor: '#F7D774',
   labelX: 180,
   labelY: 208,
   anchorX: 186,
@@ -125,31 +125,27 @@ export function KyushuRailMap({
     <section
       id="rail-map"
       aria-labelledby="rail-map-heading"
-      className="py-7 md:py-14"
+      className="py-8 md:py-14 anim-tab-enter"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
-          <div className="max-w-2xl">
-            <p className="text-sm md:text-xs font-mono tracking-[0.12em] text-[#57534E] mb-2.5">
-              01. 鐵道輻射動線 · JR 北九州 5 日券
-            </p>
-            <h2
-              id="rail-map-heading"
-              className="font-serif text-[1.75rem] sm:text-3xl md:text-4xl font-semibold text-[#1C1917] tracking-tight headline-balance"
-            >
-              以博多為圓心的北九州五日放射網
-            </h2>
-          </div>
-          <p className="text-[18px] md:text-sm text-[#57534E] max-w-md leading-[1.7]">
-            點擊站點高亮博多出發建議列車與車程。
-          </p>
-        </div>
+        <p className="quest-tag inline-block px-3 py-1 text-[11px] md:text-xs text-[#F7D774] mb-3">
+          WORLD MAP · 鐵道路線
+        </p>
+        <h2
+          id="rail-map-heading"
+          className="font-serif text-3xl md:text-4xl font-semibold gold-text headline-balance"
+        >
+          以博多為圓心的北九州五日放射網
+        </h2>
+        <p className="mt-2 text-[16px] md:text-sm text-[#C9C2B4]">
+          JR 北九州 5 日券 · 點擊站點高亮博多出發建議列車與車程。
+        </p>
 
         {/* Interactive Station Selector Bar */}
         <div
           role="tablist"
           aria-label="九州鐵道站點選擇"
-          className="flex items-center gap-1.5 p-1.5 bg-[#F3EFE8] rounded-[28px] mb-7 overflow-x-auto no-scrollbar"
+          className="flex items-center gap-2 mt-6 mb-7 overflow-x-auto no-scrollbar pb-1"
         >
           {RAIL_DESTINATIONS.map((dest) => {
             const isSelected = dest.id === activeDest.id;
@@ -159,14 +155,12 @@ export function KyushuRailMap({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => onSelectRegion(dest.id)}
-                className={`px-4 min-h-[46px] text-[17px] md:text-sm font-medium rounded-[22px] transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
-                  isSelected
-                    ? 'bg-white text-[#1E3A5F] shadow-xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
+                className={`game-tab px-4 min-h-[48px] text-[16px] md:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                  isSelected ? 'is-active' : 'text-[#C9C2B4] hover:text-white'
                 }`}
               >
                 {dest.name}
-                <span className="ml-2 font-mono text-sm md:text-xs text-[#78716C] tabular-nums">
+                <span className="ml-2 font-mono text-sm md:text-xs opacity-70 tabular-nums">
                   Day {dest.days.join('/')}
                 </span>
               </button>
@@ -176,8 +170,8 @@ export function KyushuRailMap({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Left: Bespoke Architectural Northern Kyushu Rail Schematic */}
-          <div className="lg:col-span-7 bg-white border border-[#E5E0D8] rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm md:text-xs text-[#78716C] pb-4 border-b border-[#EFECE6]">
+          <div className="lg:col-span-7 save-point-card p-5 sm:p-6 md:p-8 flex flex-col justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm md:text-xs text-[#9A9384] pb-4 border-b border-white/10">
               <span className="font-mono tracking-wider">NORTHERN KYUSHU RAIL SCHEMATIC</span>
               <span className="tabular-nums">基準樞紐：JR 博多駅</span>
             </div>
@@ -185,15 +179,15 @@ export function KyushuRailMap({
             {/* Active Highlighted Connection Readout Strip (Mobile-Friendly 17px/18px) */}
             <div
               aria-live="polite"
-              className={`mt-4 px-4 sm:px-5 py-3.5 rounded-[22px] border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${
+              className={`mt-4 px-4 sm:px-5 py-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${
                 activeConnection.id === 'yufuin'
-                  ? 'bg-[#FDF4F2] border-[#E5B8B0]'
-                  : 'bg-[#F7F4EE] border-[#D6CEBE]'
+                  ? 'bg-[#FF7A59]/10 border-[#FF7A59]/40'
+                  : 'bg-white/5 border-white/10'
               }`}
             >
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm md:text-xs font-mono text-[#78716C]">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#1C1917]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm md:text-xs font-mono text-[#9A9384]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
                     <Navigation
                       className="w-3.5 h-3.5 shrink-0"
                       style={{ color: activeConnection.accentColor }}
@@ -212,15 +206,15 @@ export function KyushuRailMap({
               </div>
 
               <div className="flex items-center gap-3 shrink-0 tabular-nums">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[17px] md:text-sm font-semibold text-[#1C1917] whitespace-nowrap">
-                  <Clock className="w-4 h-4 text-[#57534E]" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-[17px] md:text-sm font-semibold text-white whitespace-nowrap">
+                  <Clock className="w-4 h-4 text-[#C9C2B4]" />
                   {activeConnection.approxDuration}
                 </span>
                 {isRadialDestinationSelected && (
                   <button
                     type="button"
                     onClick={() => onSelectRegion('hakata')}
-                    className="text-[15px] md:text-xs font-medium text-[#57534E] hover:text-[#1C1917] underline underline-offset-4 whitespace-nowrap cursor-pointer"
+                    className="text-[15px] md:text-xs font-medium text-[#C9C2B4] hover:text-white underline underline-offset-4 whitespace-nowrap cursor-pointer"
                   >
                     返回博多總覽
                   </button>
@@ -246,7 +240,7 @@ export function KyushuRailMap({
                     <path
                       d="M 36 0 L 0 0 0 36"
                       fill="none"
-                      stroke="#F0ECE4"
+                      stroke="#22304D"
                       strokeWidth="0.75"
                     />
                   </pattern>
@@ -257,7 +251,7 @@ export function KyushuRailMap({
                       dx="0"
                       dy="3"
                       stdDeviation="4"
-                      floodColor="#1C1917"
+                      floodColor="#000000"
                       floodOpacity="0.1"
                     />
                   </filter>
@@ -272,7 +266,7 @@ export function KyushuRailMap({
                     markerHeight="5.5"
                     orient="auto"
                   >
-                    <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#1E3A5F" />
+                    <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#F7D774" />
                   </marker>
                   <marker
                     id="arrow-vermilion"
@@ -283,7 +277,7 @@ export function KyushuRailMap({
                     markerHeight="5.5"
                     orient="auto"
                   >
-                    <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#B43E2B" />
+                    <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#FF7A59" />
                   </marker>
                 </defs>
 
@@ -292,8 +286,8 @@ export function KyushuRailMap({
                 {/* Abstract Northern Kyushu Landmass Silhouette */}
                 <path
                   d="M 102 184 C 138 148, 206 130, 266 112 C 316 96, 362 52, 412 64 C 452 74, 464 134, 456 184 C 450 228, 468 278, 434 322 C 392 374, 314 398, 232 394 C 176 392, 134 352, 118 308 C 98 256, 76 212, 102 184 Z"
-                  fill="#F7F4EE"
-                  stroke="#DDD5C8"
+                  fill="#16213A"
+                  stroke="#33456B"
                   strokeWidth="1.25"
                 />
 
@@ -301,7 +295,7 @@ export function KyushuRailMap({
                 <text
                   x="72"
                   y="68"
-                  fill="#A8A29E"
+                  fill="#7D8AA5"
                   fontSize="10"
                   letterSpacing="0.22em"
                   fontFamily="Noto Serif TC, serif"
@@ -311,7 +305,7 @@ export function KyushuRailMap({
                 <text
                   x="442"
                   y="54"
-                  fill="#A8A29E"
+                  fill="#7D8AA5"
                   fontSize="10"
                   letterSpacing="0.2em"
                   fontFamily="Noto Serif TC, serif"
@@ -321,7 +315,7 @@ export function KyushuRailMap({
                 <text
                   x="104"
                   y="368"
-                  fill="#A8A29E"
+                  fill="#7D8AA5"
                   fontSize="10"
                   letterSpacing="0.22em"
                   fontFamily="Noto Serif TC, serif"
@@ -331,14 +325,14 @@ export function KyushuRailMap({
 
                 {/* Compass Mark */}
                 <g transform="translate(496, 368)" opacity="0.55">
-                  <line x1="0" y1="-16" x2="0" y2="16" stroke="#78716C" strokeWidth="1" />
-                  <line x1="-12" y1="0" x2="12" y2="0" stroke="#78716C" strokeWidth="1" />
+                  <line x1="0" y1="-16" x2="0" y2="16" stroke="#7D8AA5" strokeWidth="1" />
+                  <line x1="-12" y1="0" x2="12" y2="0" stroke="#7D8AA5" strokeWidth="1" />
                   <text
                     x="0"
                     y="-22"
                     textAnchor="middle"
                     fontSize="9"
-                    fill="#57534E"
+                    fill="#9A9384"
                     fontFamily="JetBrains Mono, monospace"
                   >
                     N
@@ -369,7 +363,7 @@ export function KyushuRailMap({
                     <path
                       d={HAKATA_AIRPORT_ROUTE.d}
                       fill="none"
-                      stroke="#1E3A5F"
+                      stroke="#F7D774"
                       strokeWidth="10"
                       strokeLinecap="round"
                       opacity="0.14"
@@ -378,7 +372,7 @@ export function KyushuRailMap({
                   <path
                     d={HAKATA_AIRPORT_ROUTE.d}
                     fill="none"
-                    stroke={!isRadialDestinationSelected ? '#1E3A5F' : '#D6CEBE'}
+                    stroke={!isRadialDestinationSelected ? '#F7D774' : '#33456B'}
                     strokeWidth={!isRadialDestinationSelected ? 3.25 : 1.4}
                     strokeDasharray={!isRadialDestinationSelected ? undefined : '4 4'}
                     strokeLinecap="round"
@@ -401,8 +395,8 @@ export function KyushuRailMap({
                     cx={FUKUOKA_AIRPORT_NODE.x}
                     cy={FUKUOKA_AIRPORT_NODE.y}
                     r={!isRadialDestinationSelected ? 5.5 : 4.5}
-                    fill={!isRadialDestinationSelected ? '#1E3A5F' : '#FBF9F5'}
-                    stroke={!isRadialDestinationSelected ? '#1E3A5F' : '#A8A29E'}
+                    fill={!isRadialDestinationSelected ? '#F7D774' : '#0B1220'}
+                    stroke={!isRadialDestinationSelected ? '#F7D774' : '#7D8AA5'}
                     strokeWidth="1.75"
                   />
                   <text
@@ -411,7 +405,7 @@ export function KyushuRailMap({
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight={!isRadialDestinationSelected ? '600' : '400'}
-                    fill={!isRadialDestinationSelected ? '#1E3A5F' : '#A8A29E'}
+                    fill={!isRadialDestinationSelected ? '#F7D774' : '#7D8AA5'}
                     fontFamily="Noto Sans TC, sans-serif"
                   >
                     福岡空港 FUK
@@ -423,7 +417,7 @@ export function KyushuRailMap({
                   const isFocused = activeDest.id === route.id;
                   const isOverview = !isRadialDestinationSelected;
                   const markerId =
-                    route.accentColor === '#B43E2B'
+                    route.accentColor === '#FF7A59'
                       ? 'url(#arrow-vermilion)'
                       : 'url(#arrow-indigo)';
 
@@ -470,8 +464,8 @@ export function KyushuRailMap({
                           isFocused
                             ? route.accentColor
                             : isOverview
-                              ? '#64748B'
-                              : '#D6CEBE'
+                              ? '#8FA3C7'
+                              : '#33456B'
                         }
                         strokeWidth={isFocused ? 4 : isOverview ? 2 : 1.5}
                         strokeDasharray={
@@ -503,7 +497,7 @@ export function KyushuRailMap({
                           y={route.labelY}
                           textAnchor="middle"
                           fontSize="10"
-                          fill={isOverview ? '#57534E' : '#A8A29E'}
+                          fill={isOverview ? '#C9C2B4' : '#7D8AA5'}
                           fontWeight="500"
                           opacity={isOverview ? 0.95 : 0.55}
                           fontFamily="Noto Sans TC, sans-serif"
@@ -530,8 +524,8 @@ export function KyushuRailMap({
 
                   const activeRingColor =
                     activeConnection.id === 'yufuin' && (isSelected || isActiveOrigin)
-                      ? '#B43E2B'
-                      : '#1E3A5F';
+                      ? '#FF7A59'
+                      : '#F7D774';
 
                   return (
                     <g
@@ -572,17 +566,17 @@ export function KyushuRailMap({
                             : isActiveOrigin
                               ? activeRingColor
                               : isHub
-                                ? '#1C1917'
-                                : '#FFFFFF'
+                                ? '#EDE8DD'
+                                : '#0B1220'
                         }
                         stroke={
-                          isSelected || isActiveOrigin ? activeRingColor : '#1C1917'
+                          isSelected || isActiveOrigin ? activeRingColor : '#EDE8DD'
                         }
                         strokeWidth={isHub ? 2.5 : 2}
                         className="transition-all duration-150"
                       />
                       {(isHub || isSelected) && (
-                        <circle r={isHub ? 3.2 : 2.8} fill="#FFFFFF" />
+                        <circle r={isHub ? 3.2 : 2.8} fill="#0B1220" />
                       )}
 
                       {/* Station Name */}
@@ -593,7 +587,7 @@ export function KyushuRailMap({
                         fontSize={isHub ? '13' : '12'}
                         fontWeight="600"
                         fill={
-                          isSelected || isActiveOrigin ? activeRingColor : '#1C1917'
+                          isSelected || isActiveOrigin ? activeRingColor : '#EDE8DD'
                         }
                         fontFamily="Noto Serif TC, serif"
                       >
@@ -604,7 +598,7 @@ export function KyushuRailMap({
                         y={labelConfig.dayY}
                         textAnchor={labelConfig.anchor}
                         fontSize="9.5"
-                        fill={isActiveOrigin ? activeRingColor : '#78716C'}
+                        fill={isActiveOrigin ? activeRingColor : '#9A9384'}
                         fontWeight={isActiveOrigin ? '600' : '400'}
                         fontFamily="JetBrains Mono, monospace"
                       >
@@ -644,7 +638,7 @@ export function KyushuRailMap({
                             cx={activeConnection.anchorX}
                             cy={activeConnection.anchorY}
                             r="4"
-                            fill="#FFFFFF"
+                            fill="#141C30"
                             stroke={activeConnection.accentColor}
                             strokeWidth="2"
                           />
@@ -658,7 +652,7 @@ export function KyushuRailMap({
                         width={activeConnection.calloutWidth}
                         height={boxH}
                         rx="14"
-                        fill="#FFFFFF"
+                        fill="#141C30"
                         stroke={activeConnection.accentColor}
                         strokeWidth="1.5"
                         filter="url(#callout-shadow)"
@@ -684,7 +678,7 @@ export function KyushuRailMap({
                         textAnchor="middle"
                         fontSize="10.5"
                         fontWeight="500"
-                        fill="#44403C"
+                        fill="#C9C2B4"
                         fontFamily="JetBrains Mono, Noto Sans TC, sans-serif"
                       >
                         {activeConnection.originLabel} ➔ {activeConnection.destinationLabel} ·{' '}
@@ -696,52 +690,52 @@ export function KyushuRailMap({
               </svg>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#EFECE6] text-[15px] md:text-xs text-[#78716C]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10 text-[15px] md:text-xs text-[#9A9384]">
               <span>點擊站點或路線切換路徑</span>
               <span>
-                <span className="text-[#1E3A5F] font-medium">深藍線</span>：特急 / 新幹線 ·{' '}
-                <span className="text-[#B43E2B] font-medium">朱紅線</span>：由布院之森指定席
+                <span className="text-[#F7D774] font-medium">金線</span>：特急 / 新幹線 ·{' '}
+                <span className="text-[#FF7A59] font-medium">珊瑚線</span>：由布院之森指定席
               </span>
             </div>
           </div>
 
           {/* Right: Editorial Station Dossier */}
-          <div className="lg:col-span-5 bg-white border border-[#E5E0D8] rounded-[28px] p-5 sm:p-6 md:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-5 save-point-card p-5 sm:p-6 md:p-8 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between text-sm md:text-xs font-mono text-[#78716C] pb-4 border-b border-[#EFECE6]">
+              <div className="flex items-center justify-between text-sm md:text-xs font-mono text-[#9A9384] pb-4 border-b border-white/10">
                 <span className="tabular-nums">
                   DAY {activeDest.days.join(' / ')}
                 </span>
                 <span>{activeDest.jpName}</span>
               </div>
 
-              <h3 className="font-serif text-2xl md:text-3xl font-semibold text-[#1C1917] mt-5">
+              <h3 className="font-serif text-2xl md:text-3xl font-semibold text-white mt-5">
                 {activeDest.name}
               </h3>
-              <p className="text-[18px] md:text-sm text-[#57534E] mt-2 leading-[1.8]">
+              <p className="text-[18px] md:text-sm text-[#C9C2B4] mt-2 leading-[1.8]">
                 {activeDest.subtitle}
               </p>
 
-              <dl className="mt-6 divide-y divide-[#EFECE6] border-t border-b border-[#EFECE6] text-[17px] md:text-sm">
+              <dl className="mt-6 divide-y divide-white/10 border-t border-b border-white/10 text-[17px] md:text-sm">
                 <div className="py-4 flex items-start justify-between gap-4">
-                  <dt className="text-[#78716C] shrink-0">搭乘列車</dt>
-                  <dd className="text-[#1C1917] font-medium text-right">
+                  <dt className="text-[#9A9384] shrink-0">搭乘列車</dt>
+                  <dd className="text-white font-medium text-right">
                     {activeDest.trainName}
                   </dd>
                 </div>
                 <div className="py-4 flex items-start justify-between gap-4">
-                  <dt className="text-[#78716C] shrink-0">單程車程</dt>
-                  <dd className="text-[#1C1917] font-mono tabular-nums text-right">
+                  <dt className="text-[#9A9384] shrink-0">單程車程</dt>
+                  <dd className="text-white font-mono tabular-nums text-right">
                     {activeDest.duration}
                   </dd>
                 </div>
                 <div className="py-4 flex items-start justify-between gap-4">
-                  <dt className="text-[#78716C] shrink-0">座席策略</dt>
+                  <dt className="text-[#9A9384] shrink-0">座席策略</dt>
                   <dd
                     className={`text-right leading-[1.7] ${
                       activeDest.id === 'yufuin'
-                        ? 'text-[#B43E2B] font-medium'
-                        : 'text-[#1C1917]'
+                        ? 'text-[#FF7A59] font-medium'
+                        : 'text-white'
                     }`}
                   >
                     {activeDest.seatRecommendation}
@@ -750,21 +744,21 @@ export function KyushuRailMap({
               </dl>
 
               <div className="mt-6">
-                <p className="text-sm md:text-xs font-mono tracking-wider text-[#78716C] mb-3.5">
+                <p className="text-sm md:text-xs font-mono tracking-wider text-[#9A9384] mb-3.5">
                   主要停靠與造訪點（點擊開啟 Google Maps）
                 </p>
-                <ul className="space-y-3 text-[18px] md:text-sm text-[#292524]">
+                <ul className="space-y-3 text-[18px] md:text-sm text-[#EDE8DD]">
                   {activeDest.keyStops.map((stop) => (
                     <li key={stop} className="flex items-center justify-between gap-3">
                       <div className="flex items-baseline gap-2.5 min-w-0">
-                        <span className="text-[#A8A29E] select-none">—</span>
+                        <span className="text-[#7D8AA5] select-none">—</span>
                         <span className="truncate">{stop}</span>
                       </div>
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${stop} ${activeDest.jpName}`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[16px] md:text-xs text-[#1E3A5F] font-medium hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                        className="text-[15px] md:text-xs text-[#F7D774] font-medium hover:underline underline-offset-4 whitespace-nowrap shrink-0"
                       >
                         地圖 ↗
                       </a>
@@ -774,13 +768,13 @@ export function KyushuRailMap({
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-[#EFECE6] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+            <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
               {activeDest.days.map((dayNum) => (
                 <button
                   key={dayNum}
                   type="button"
                   onClick={() => onJumpToDay(dayNum)}
-                  className="inline-flex items-center justify-center gap-2 px-5 min-h-[52px] bg-[#1E3A5F] text-white text-[17px] md:text-sm font-medium rounded-2xl hover:bg-[#162C49] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="game-chip inline-flex items-center justify-center gap-2 px-5 min-h-[52px] bg-[#F7D774] text-[#1C1917] text-[16px] md:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer hover:brightness-110"
                 >
                   <TrainFront className="w-4 h-4" />
                   <span>前往 Day {dayNum} 詳細動線</span>
@@ -791,7 +785,7 @@ export function KyushuRailMap({
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeDest.jpName} 日本`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-5 min-h-[52px] bg-white border border-[#D6CEBE] hover:border-[#1E3A5F] text-[17px] md:text-sm font-medium text-[#1C1917] hover:text-[#1E3A5F] rounded-2xl active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                className="game-chip inline-flex items-center justify-center gap-1.5 px-5 min-h-[52px] bg-white/10 border border-white/20 text-[16px] md:text-sm font-medium text-white whitespace-nowrap shrink-0 hover:border-[#F7D774]/60"
               >
                 <span>在 Google Maps 查看區域 ↗</span>
               </a>
