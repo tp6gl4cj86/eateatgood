@@ -40,6 +40,7 @@ interface FxEntry {
   scene?: any;
   camera?: any;
   elements?: FxElement[];
+  shaderMat?: any;
   bolt?: any;
   flash?: any;
   flames?: any[];
@@ -249,6 +250,149 @@ function makeShapeTextures(THREE: any) {
   };
 }
 
+
+/* Shader 特效層（參考使用者提供的三種核心演算法）：
+   0 火焰邊框 Fire Aura：FBM + UV 距離場，邊緣距離結合向上捲動雜訊，
+     色階黑 → 屬性色 → 亮芯。
+   1 雷電脈衝 Lightning：Domain Warping + 閾值截斷，
+     abs(n1 - n2) 以 smoothstep 提取極細亮線模擬電弧。
+   2 爆發閃光 Energy Flash：極座標 + 菲涅爾邊緣增強，
+     向外擴散光環與放射狀光束。
+   卡面在世界座標約 x ±1.07、y ±1.52（canvas 比卡片大一圈）。 */
+const FX_SHADER_MODE: Record<RacingFx, { mode: number; intensity: number; speed: number }> = {
+  fire:    { mode: 0, intensity: 1.0,  speed: 1.5 },
+  dragon:  { mode: 0, intensity: 0.95, speed: 1.1 },
+  dark:    { mode: 0, intensity: 0.85, speed: 0.9 },
+  poison:  { mode: 0, intensity: 0.85, speed: 1.0 },
+  ice:     { mode: 0, intensity: 0.8,  speed: 0.55 },
+  grass:   { mode: 0, intensity: 0.65, speed: 0.8 },
+  bolt:    { mode: 1, intensity: 1.0,  speed: 1.6 },
+  steel:   { mode: 1, intensity: 0.6,  speed: 0.9 },
+  light:   { mode: 2, intensity: 0.95, speed: 1.2 },
+  psychic: { mode: 2, intensity: 0.95, speed: 1.4 },
+  water:   { mode: 2, intensity: 0.65, speed: 0.8 },
+  flying:  { mode: 2, intensity: 0.6,  speed: 1.1 },
+  rock:    { mode: 2, intensity: 0.55, speed: 0.7 },
+};
+
+const FX_VERTEX = /* glsl */ `
+  varying vec2 vPos;
+  void main() {
+    vPos = position.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const FX_FRAGMENT = /* glsl */ `
+  precision highp float;
+  varying vec2 vPos;
+  uniform float uTime;
+  uniform vec3 uColor;
+  uniform int uMode;
+  uniform float uIntensity;
+  uniform float uSpeed;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.55;
+    for (int i = 0; i < 4; i++) {
+      v += a * noise(p);
+      p = p * 2.03 + vec2(17.3, 9.1);
+      a *= 0.5;
+    }
+    return v;
+  }
+  float sdBox(vec2 p, vec2 b) {
+    vec2 d = abs(p) - b;
+    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+  }
+
+  void main() {
+    vec2 p = vPos;
+    vec2 halfCard = vec2(1.07, 1.52);
+    float sd = sdBox(p, halfCard);
+    float t = uTime * uSpeed;
+    vec3 col = vec3(0.0);
+    float alpha = 0.0;
+
+    if (uMode == 0) {
+      // Fire Aura：邊緣距離場 + 向上捲動 FBM
+      float band = smoothstep(0.34, 0.0, abs(sd - 0.02));
+      float flame = fbm(p * vec2(3.2, 2.4) + vec2(0.0, -t * 1.9) + fbm(p * 2.0 + t * 0.35));
+      float f = band * smoothstep(0.32, 0.95, flame + band * 0.42);
+      vec3 ramp = mix(vec3(0.0), uColor * 0.55, smoothstep(0.0, 0.45, f));
+      ramp = mix(ramp, uColor * 1.6, smoothstep(0.4, 0.75, f));
+      ramp = mix(ramp, vec3(1.0, 0.97, 0.88) * 1.7, smoothstep(0.78, 1.0, f));
+      col = ramp;
+      alpha = clamp(f * 1.5, 0.0, 1.0);
+    } else if (uMode == 1) {
+      // Lightning：Domain Warping 兩組雜訊相減取絕對值，閾值提取亮線
+      vec2 warp = vec2(
+        fbm(p * 2.2 + vec2(0.0, t * 0.9)),
+        fbm(p * 2.2 + vec2(5.2, -t * 0.8))
+      );
+      float n1 = fbm(p * 3.4 + warp * 2.4 + vec2(0.0, -t * 1.6));
+      float n2 = fbm(p * 3.4 - warp * 2.0 + vec2(3.7, t * 1.3));
+      float d = abs(n1 - n2);
+      float flicker = 0.72 + 0.28 * step(0.35, hash(vec2(floor(uTime * 14.0), 3.7)));
+      float edgeBoost = 0.55 + 0.9 * smoothstep(0.4, 0.0, abs(sd));
+      float line = smoothstep(0.085, 0.0, d) * flicker * edgeBoost;
+      float halo = smoothstep(0.3, 0.0, d) * 0.4 * flicker;
+      col = uColor * halo * 1.6 + vec3(1.0) * line * 1.8;
+      alpha = clamp(line + halo, 0.0, 1.0);
+    } else {
+      // Energy Flash：極座標光環 + 放射光束 + 菲涅爾邊緣
+      vec2 c = p / halfCard;
+      float r = length(c);
+      float ang = atan(c.y, c.x);
+      float rings = pow(0.5 + 0.5 * sin(r * 16.0 - t * 5.2), 3.0);
+      float beams = pow(abs(sin(ang * 6.0 + t * 0.9 + fbm(p * 2.0) * 2.2)), 7.0);
+      float fresnel = smoothstep(0.3, 0.0, abs(sd));
+      float pulse = 0.68 + 0.32 * sin(t * 2.4);
+      float e = (rings * 0.5 + beams * 0.75) * smoothstep(1.45, 0.25, r) * pulse;
+      e += fresnel * 0.55 * pulse;
+      col = mix(uColor * 1.35, vec3(1.0), clamp(e - 0.55, 0.0, 1.0)) * e;
+      alpha = clamp(e * 1.15, 0.0, 1.0);
+    }
+
+    gl_FragColor = vec4(col * uIntensity, alpha * uIntensity);
+  }
+`;
+
+function buildShaderLayer(THREE: any, entry: FxEntry) {
+  const cfg = FX_SHADER_MODE[entry.fx];
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: FX_VERTEX,
+    fragmentShader: FX_FRAGMENT,
+    uniforms: {
+      uTime: { value: Math.random() * 40 },
+      uColor: { value: new THREE.Color(entry.color) },
+      uMode: { value: cfg.mode },
+      uIntensity: { value: cfg.intensity },
+      uSpeed: { value: cfg.speed },
+    },
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 3.7), mat);
+  plane.position.z = 0.92;
+  return plane;
+}
+
 function buildScene(THREE: any, entry: FxEntry) {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1.35, 1.35, 1.85, -1.85, 0.1, 10);
@@ -342,6 +486,10 @@ function buildScene(THREE: any, entry: FxEntry) {
     }
   }
 
+  const shaderPlane = buildShaderLayer(THREE, entry);
+  scene.add(shaderPlane);
+  entry.shaderMat = shaderPlane.material;
+
   entry.scene = scene;
   entry.camera = camera;
   entry.elements = elements;
@@ -367,6 +515,7 @@ function regenBolt(entry: FxEntry) {
 
 function stepEntry(entry: FxEntry, t: number, dt: number) {
   const theme = FX_THEME[entry.fx];
+  if (entry.shaderMat) entry.shaderMat.uniforms.uTime.value += dt;
   entry.elements?.forEach((el) => {
     const s = el.sprite;
     s.material.rotation += el.spin * dt;

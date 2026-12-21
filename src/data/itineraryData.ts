@@ -82,7 +82,7 @@ export const ORIGINAL_PDF_PATH = `${import.meta.env.BASE_URL}assets/aistudio/___
 
 export const TRIP_OVERVIEW = {
   brand: 'FAKER TRAVEL',
-  version: 'v2.3',
+  version: 'v2.4',
   edition: '2027 九州自由行定稿版',
   title: '日本九州 6 天 5 夜自由行',
   dateRange: '2027/02/22（一）行前派對 · 02/23（二）– 02/28（日）',
