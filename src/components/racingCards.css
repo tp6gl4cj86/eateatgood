@@ -37,10 +37,10 @@
 .rc-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 18px;
-  padding: 10px 6px;
+  gap: 34px 22px;
+  padding: 16px 12px;
 }
-@media (min-width: 768px) { .rc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 24px; } }
+@media (min-width: 768px) { .rc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 42px 30px; } }
 @media (min-width: 1100px) { .rc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .rc-card {
@@ -73,6 +73,9 @@
   width: 126%; height: 122%;
   pointer-events: none;
   z-index: 5;
+  /* 羽化 canvas 邊緣，外光暈被鄰卡或畫面邊緣裁到時不留直線 */
+  -webkit-mask-image: radial-gradient(ellipse 74% 74% at 50% 50%, #000 60%, transparent 97%);
+  mask-image: radial-gradient(ellipse 74% 74% at 50% 50%, #000 60%, transparent 97%);
 }
 .rc-cssfx { position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 4; }
 .rc-cssfx i {
@@ -228,3 +231,30 @@
 .rc-gyro-desc { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #c9c2b4; }
 .rc-gyro-actions { display: flex; gap: 10px; justify-content: center; }
 .rc-gyro-actions .rc-btn { min-width: 112px; }
+
+/* 全螢幕預覽：旋轉放大進場 */
+.rc-preview-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(4, 7, 14, 0.86);
+  backdrop-filter: blur(6px);
+  perspective: 1200px;
+  transition: opacity 0.4s ease;
+}
+.rc-preview-card {
+  width: min(92vw, 460px, calc((100dvh - 150px) * 5 / 7));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.rc-preview-close {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px;
+}
+.rc-preview-hint {
+  position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 0; right: 0;
+  text-align: center; margin: 0;
+  font-size: 13px; letter-spacing: 0.14em; color: rgba(242, 238, 230, 0.65);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-preview-card { transition: opacity 0.2s ease !important; }
+}

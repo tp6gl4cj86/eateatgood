@@ -128,7 +128,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   });
   const glow = new THREE.Sprite(glowMat);
   glow.position.set(0, -1.55, 0.2);
-  glow.scale.set(3.1, 1.9, 1);
+  glow.scale.set(2.55, 1.7, 1);
   scene.add(glow);
 
   // 電屬性：鋸齒閃電
@@ -267,7 +267,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
     op[i * 3] += op[i * 3 + 1] * dt;
     const a = op[i * 3];
     const r = op[i * 3 + 2];
-    opos.setXYZ(i, Math.cos(a) * 1.18 * r, Math.sin(a) * 1.62 * r, Math.sin(a) * 0.9);
+    opos.setXYZ(i, Math.cos(a) * 1.06 * r, Math.sin(a) * 1.48 * r, Math.sin(a) * 0.9);
   }
   opos.needsUpdate = true;
 
@@ -276,7 +276,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
       + Math.sin(t * 13.7) * (entry.fx === 'fire' ? 0.1 : 0.03);
     entry.glow.material.opacity = (entry.fx === 'fire' ? 0.95 : 0.9) * pulse;
     const gs = entry.fx === 'fire' ? 1 + Math.sin(t * 5.3) * 0.13 : 1;
-    entry.glow.scale.set(3.1 * gs, 1.9 * gs, 1);
+    entry.glow.scale.set(2.55 * gs, 1.7 * gs, 1);
   }
   if (entry.embers && entry.emberParams) {
     const ep = entry.embers.geometry.getAttribute('position');
@@ -580,7 +580,7 @@ function stars(place: number | null): string {
   return '★'.repeat(f) + (s > f ? '☆' : '') + '☆'.repeat(5 - Math.ceil(s));
 }
 
-function RacingCardView({ card }: { card: RacingCard }) {
+function RacingCardView({ card, onSelect }: { card: RacingCard; onSelect?: (card: RacingCard, rect: DOMRect) => void }) {
   const wrapRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = wrapRef.current;
@@ -618,10 +618,14 @@ function RacingCardView({ card }: { card: RacingCard }) {
     <article
       ref={wrapRef}
       className={`rc-card rc-${card.rarity.toLowerCase()}`}
-      style={{ ['--fxc' as any]: color }}
       onPointerMove={onPointer}
       onPointerLeave={onLeave}
-      aria-label={`${card.name} ${card.rarity} ${FX_LABEL[card.fx]}屬性卡`}
+      onClick={onSelect ? () => { const r = wrapRef.current?.getBoundingClientRect(); if (r) onSelect(card, r); } : undefined}
+      onKeyDown={onSelect ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const r = wrapRef.current?.getBoundingClientRect(); if (r) onSelect(card, r); } } : undefined}
+      role={onSelect ? 'button' : undefined}
+      tabIndex={onSelect ? 0 : undefined}
+      style={onSelect ? { ['--fxc' as any]: color, cursor: 'pointer' } : { ['--fxc' as any]: color }}
+      aria-label={`${card.name} ${card.rarity} ${FX_LABEL[card.fx]}屬性卡${onSelect ? '，點擊全螢幕預覽' : ''}`}
     >
       <div className="rc-tilt">
         <img className="rc-art" src={card.img} alt={`${card.name} 角色插圖`} loading="lazy" />
@@ -662,6 +666,84 @@ function RacingCardView({ card }: { card: RacingCard }) {
   );
 }
 
+
+/* 點擊卡片：從列表位置旋轉放大成全螢幕預覽（FLIP + rotateY），
+   點背景／Esc／關閉鈕旋轉縮回原位。Portal 到 body 避開分頁
+   進場動畫 transform 讓 fixed 定位跑掉的問題。 */
+function CardPreview({ card, fromRect, onClose }: {
+  card: RacingCard;
+  fromRect: DOMRect;
+  onClose: () => void;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [fromTransform, setFromTransform] = useState('');
+  const [phase, setPhase] = useState<'enter' | 'open' | 'exit'>('enter');
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prevOverflow; };
+  }, []);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const dx = fromRect.left + fromRect.width / 2 - (r.left + r.width / 2);
+    const dy = fromRect.top + fromRect.height / 2 - (r.top + r.height / 2);
+    const s = fromRect.width / r.width;
+    setFromTransform(`translate(${dx}px, ${dy}px) scale(${s}) rotateY(75deg)`);
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(() => setPhase('open')),
+    );
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const close = () => {
+    setPhase('exit');
+    window.setTimeout(onClose, 430);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return createPortal(
+    <div
+      className="rc-preview-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${card.name} 全螢幕預覽`}
+      style={{ opacity: phase === 'open' ? 1 : 0 }}
+      onClick={close}
+    >
+      <div
+        ref={wrapRef}
+        className="rc-preview-card"
+        style={{
+          transform: phase === 'open' ? 'none' : fromTransform,
+          opacity: fromTransform ? 1 : 0,
+          transition: phase === 'enter' && !fromTransform
+            ? 'none'
+            : 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease',
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <RacingCardView card={card} />
+      </div>
+      <button type="button" className="rc-btn rc-preview-close" onClick={close} aria-label="關閉預覽">
+        ✕ 關閉
+      </button>
+      <p className="rc-preview-hint">點任意處關閉</p>
+    </div>,
+    document.body,
+  );
+}
+
 /* ================= 區塊 ================= */
 
 type Filter = 'all' | 'horse' | 'jockey' | 'ssr';
@@ -683,6 +765,7 @@ export function RacingCardsSection() {
   const gyro = useGyroTilt();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<SortKey>('power');
+  const [preview, setPreview] = useState<{ card: RacingCard; rect: DOMRect } | null>(null);
 
   const cards = useMemo(() => {
     const list = RACING_CARDS.filter((c) =>
@@ -776,9 +859,13 @@ export function RacingCardsSection() {
 
       <div className={`rc-grid${gyro.state === 'on' ? ' rc-gyro-on' : ''}`}>
         {cards.map((c) => (
-          <RacingCardView key={c.id} card={c} />
+          <RacingCardView key={c.id} card={c} onSelect={(card, rect) => setPreview({ card, rect })} />
         ))}
       </div>
+
+      {preview && (
+        <CardPreview card={preview.card} fromRect={preview.rect} onClose={() => setPreview(null)} />
+      )}
     </div>
   );
 }
