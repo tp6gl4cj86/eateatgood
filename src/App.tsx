@@ -158,7 +158,8 @@ export default function App() {
     const rail = dayRailRef.current;
     const btn = rail?.querySelector<HTMLElement>(`[data-day="${activeTab.day}"]`);
     if (rail && btn) {
-      rail.scrollTo({ left: Math.max(0, btn.offsetLeft - 12), behavior: 'smooth' });
+      const delta = btn.getBoundingClientRect().left - rail.getBoundingClientRect().left;
+      rail.scrollTo({ left: Math.max(0, rail.scrollLeft + delta - 12), behavior: 'smooth' });
     }
   }, [activeTab]);
 
