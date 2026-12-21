@@ -81,7 +81,7 @@ const FX_THEME: Record<RacingFx, FxTheme> = {
   bolt:    { shape: 'spark',   dir: -1, drift: 13, orbit: 8, size: [0.3, 0.55],  speed: [0.9, 1.7],  sway: 0.12, spin: 2.2, twinkle: true },
   dragon:  { shape: 'wisp',    dir: 1,  drift: 9, orbit: 10, size: [0.42, 0.72], speed: [0.45, 0.85], sway: 0.22, spin: 0.7 },
   light:   { shape: 'star',    dir: -1, drift: 15, orbit: 7, size: [0.34, 0.62], speed: [0.35, 0.7],  sway: 0.16, spin: 1.4, twinkle: true },
-  steel:   { shape: 'shard',   dir: -1, drift: 15, orbit: 6, size: [0.3, 0.52],  speed: [0.7, 1.25],  sway: 0.08, spin: 2.6, twinkle: true },
+  steel:   { shape: 'shard',   dir: -1, drift: 18, orbit: 7, size: [0.38, 0.64],  speed: [0.7, 1.25],  sway: 0.08, spin: 2.6, twinkle: true },
   flying:  { shape: 'feather', dir: -1, drift: 12, orbit: 6, size: [0.44, 0.74], speed: [0.32, 0.62], sway: 0.42, spin: 1.1 },
   psychic: { shape: 'ring',    dir: 1,  drift: 9, orbit: 10, size: [0.4, 0.7],   speed: [0.4, 0.8],   sway: 0.2,  spin: 1.8, twinkle: true },
   rock:    { shape: 'rock',    dir: -1, drift: 14, orbit: 5,  size: [0.32, 0.58], speed: [0.85, 1.5],  sway: 0.06, spin: 2.4 },
@@ -597,7 +597,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
     const phase = (t * 0.42 + w.userData.offset) % 1;
     const sc = 1.5 + phase * 2.7;
     w.scale.set(sc, sc * 1.32, 1);
-    w.material.opacity = (1 - phase) * 0.42 * om;
+    w.material.opacity = (1 - phase) * 0.6 * om;
   });
 
   entry.flames?.forEach((f: any) => {
