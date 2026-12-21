@@ -30,6 +30,7 @@ interface FxElement {
   orbitSpeed: number;
   twinkle: number;
   baseX?: number;
+  seed?: number;
   splashH?: number;
 }
 
@@ -464,6 +465,7 @@ function buildScene(THREE: any, entry: FxEntry) {
       orbitSpeed: rand(0.3, 0.55) * (entry.fx === 'bolt' || entry.fx === 'psychic' ? 1.45 : 1),
       twinkle: theme.twinkle ? rand(2.2, 4.5) : 0,
       baseX: rand(-0.95, 0.95),
+      seed: Math.random(),
       splashH: rand(0.35, 0.95),
     });
   };
@@ -565,8 +567,11 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
   const theme = FX_THEME[entry.fx];
   const om = 0.55 + 0.45 * (entry.intensityMul ?? 1); // 列表淡化、全螢幕完整
   if (entry.shaderMat) entry.shaderMat.uniforms.uTime.value += dt;
+  const density = (entry.intensityMul ?? 1) >= 1 ? 1 : 0.42; // 列表只留四成元素
   entry.elements?.forEach((el) => {
     const s = el.sprite;
+    s.visible = (el.seed ?? 0) < density;
+    if (!s.visible) return;
     s.material.rotation += el.spin * dt;
     if (el.twinkle) {
       const tw = 0.55 + 0.45 * Math.sin(t * el.twinkle + el.phase * 3);
@@ -624,6 +629,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
   });
 
   entry.waves?.forEach((w: any) => {
+    w.visible = density >= 1;
     const phase = (t * 0.42 + w.userData.offset) % 1;
     const sc = 1.5 + phase * 2.7;
     w.scale.set(sc, sc * 1.32, 1);
@@ -656,7 +662,9 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
 
 function fxLoop(now: number) {
   rafId = null;
-  if (now - lastFrame < 33) {
+  let anyPreview = false;
+  fxEntries.forEach((e) => { if (e.visible && (e.intensityMul ?? 1) >= 1) anyPreview = true; });
+  if (now - lastFrame < (anyPreview ? 33 : 42)) {
     rafId = requestAnimationFrame(fxLoop);
     return;
   }
