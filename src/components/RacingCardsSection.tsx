@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FX_COLOR,
   FX_LABEL,
@@ -50,6 +51,12 @@ const failListeners = new Set<() => void>();
 
 const RISE_FX: RacingFx[] = ['fire', 'light', 'water', 'poison', 'dark', 'psychic'];
 const FALL_FX: RacingFx[] = ['ice', 'grass', 'rock', 'flying'];
+// 每種屬性的粒子速度個性（火最快、冰雪緩降、飛行疾馳）
+const FX_SPEED: Partial<Record<RacingFx, number>> = {
+  fire: 2.1, bolt: 0.7, ice: 0.6, grass: 0.7, rock: 0.85, water: 1.3,
+  psychic: 1.2, dragon: 1.1, light: 1.0, dark: 0.85, poison: 1.1,
+  flying: 1.45, steel: 0.9,
+};
 
 function makeSprite(THREE: any) {
   const c = document.createElement('canvas');
@@ -71,8 +78,8 @@ function buildScene(THREE: any, entry: FxEntry) {
   camera.position.z = 5;
   const color = new THREE.Color(entry.color).lerp(new THREE.Color(0xffffff), 0.28).multiplyScalar(1.7);
 
-  // 卡面內粒子
-  const N = entry.fx === 'fire' ? 280 : entry.fx === 'bolt' ? 190 : 170;
+  // 卡面內粒子：每張卡都要有明顯存在感，不只火/電專屬層
+  const N = entry.fx === 'fire' ? 280 : entry.fx === 'bolt' ? 220 : 260;
   const pos = new Float32Array(N * 3);
   const params = new Float32Array(N * 4); // speed, driftPhase, sizeSeed, sway
   for (let i = 0; i < N; i++) {
@@ -87,15 +94,15 @@ function buildScene(THREE: any, entry: FxEntry) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const mat = new THREE.PointsMaterial({
-    color, size: entry.fx === 'dark' ? 0.55 : entry.fx === 'fire' ? 0.38 : 0.3, map: spriteTex,
-    transparent: true, opacity: entry.fx === 'dark' ? 0.55 : 1,
+    color, size: entry.fx === 'dark' ? 0.6 : 0.42, map: spriteTex,
+    transparent: true, opacity: entry.fx === 'dark' ? 0.85 : 1,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
   });
   const points = new THREE.Points(geo, mat);
   scene.add(points);
 
   // 環繞卡片的軌道粒子（前景大顆、背面被卡面遮擋的景深感由 z 與透明度營造）
-  const M = 46;
+  const M = 72;
   const opos = new Float32Array(M * 3);
   const oparams = new Float32Array(M * 3); // angle, speed, radiusJitter
   for (let i = 0; i < M; i++) {
@@ -106,7 +113,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   const ogeo = new THREE.BufferGeometry();
   ogeo.setAttribute('position', new THREE.BufferAttribute(opos, 3));
   const omat = new THREE.PointsMaterial({
-    color, size: 0.44, map: spriteTex, transparent: true, opacity: 1,
+    color, size: 0.52, map: spriteTex, transparent: true, opacity: 1,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
   });
   const orbit = new THREE.Points(ogeo, omat);
@@ -116,7 +123,7 @@ function buildScene(THREE: any, entry: FxEntry) {
   const glowMat = new THREE.SpriteMaterial({
     color: entry.fx === 'fire' ? new THREE.Color(0xff5a1f).multiplyScalar(1.8) : color,
     map: spriteTex, transparent: true,
-    opacity: entry.fx === 'fire' ? 0.95 : 0.4,
+    opacity: entry.fx === 'fire' ? 0.95 : 0.6,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const glow = new THREE.Sprite(glowMat);
@@ -154,18 +161,27 @@ function buildScene(THREE: any, entry: FxEntry) {
     scene.add(flash);
   }
 
-  // 火屬性專屬：白熱火星層＋底部火舌（卡面內清楚可見地上升）
+  // 全屬性亮色粒子層（白芯＋屬性色）：每張卡都要看得見粒子在動，
+  // 火屬性是白熱火星＋底部火舌，其他屬性依升/降方向飄移。
   let embers: any = null;
   let emberParams: Float32Array | undefined;
   let flames: any[] = [];
-  if (entry.fx === 'fire') {
-    const EN = 240;
+  {
+    const EN = entry.fx === 'fire' ? 240 : 210;
     const epos = new Float32Array(EN * 3);
     const ecol = new Float32Array(EN * 3);
     emberParams = new Float32Array(EN * 3); // speed, phase, sway
-    const palette = [0xffffff, 0xffe9a3, 0xffc93d, 0xff7a2f, 0xff3d00].map(
-      (h) => new THREE.Color(h).multiplyScalar(2.2),
-    );
+    const base = new THREE.Color(entry.color);
+    const palette = entry.fx === 'fire'
+      ? [0xffffff, 0xffe9a3, 0xffc93d, 0xff7a2f, 0xff3d00].map(
+          (h) => new THREE.Color(h).multiplyScalar(2.2),
+        )
+      : [
+          new THREE.Color(0xffffff).multiplyScalar(2),
+          base.clone().lerp(new THREE.Color(0xffffff), 0.45).multiplyScalar(2.2),
+          base.clone().multiplyScalar(2),
+          base.clone().lerp(new THREE.Color(0xffffff), 0.2).multiplyScalar(1.7),
+        ];
     for (let i = 0; i < EN; i++) {
       epos[i * 3] = (Math.random() * 2 - 1) * 1.05;
       epos[i * 3 + 1] = -1.7 + Math.random() * 3.3;
@@ -180,10 +196,12 @@ function buildScene(THREE: any, entry: FxEntry) {
     egeo.setAttribute('position', new THREE.BufferAttribute(epos, 3));
     egeo.setAttribute('color', new THREE.BufferAttribute(ecol, 3));
     embers = new THREE.Points(egeo, new THREE.PointsMaterial({
-      size: 0.34, map: spriteTex, vertexColors: true, transparent: true, opacity: 1,
+      size: 0.36, map: spriteTex, vertexColors: true, transparent: true, opacity: 1,
       blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
     }));
     scene.add(embers);
+  }
+  if (entry.fx === 'fire') {
     // 底部一排火舌：拉長的橙黃光暈上下竄動
     for (let i = 0; i < 9; i++) {
       const fm = new THREE.SpriteMaterial({
@@ -233,7 +251,7 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
   const pos = entry.points.geometry.getAttribute('position');
   const params = entry.params!;
   const dir = RISE_FX.includes(entry.fx) ? 1 : FALL_FX.includes(entry.fx) ? -1 : 0.18;
-  const speedMul = entry.fx === 'fire' ? 2.1 : entry.fx === 'bolt' ? 0.7 : 1;
+  const speedMul = FX_SPEED[entry.fx] ?? 1;
   for (let i = 0; i < pos.count; i++) {
     let y = pos.getY(i) + dir * params[i * 4] * speedMul * dt;
     if (y > 1.75) y = -1.75;
@@ -256,16 +274,18 @@ function stepEntry(entry: FxEntry, t: number, dt: number) {
   if (entry.glow) {
     const pulse = 0.82 + Math.sin(t * (entry.fx === 'fire' ? 7 : 2.4)) * 0.18
       + Math.sin(t * 13.7) * (entry.fx === 'fire' ? 0.1 : 0.03);
-    entry.glow.material.opacity = (entry.fx === 'fire' ? 0.95 : 0.4) * pulse;
+    entry.glow.material.opacity = (entry.fx === 'fire' ? 0.95 : 0.6) * pulse;
     const gs = entry.fx === 'fire' ? 1 + Math.sin(t * 5.3) * 0.13 : 1;
     entry.glow.scale.set(3.1 * gs, 1.9 * gs, 1);
   }
   if (entry.embers && entry.emberParams) {
     const ep = entry.embers.geometry.getAttribute('position');
     const prm = entry.emberParams;
+    const edir = FALL_FX.includes(entry.fx) ? -1 : 1;
     for (let i = 0; i < ep.count; i++) {
-      let y = ep.getY(i) + prm[i * 3] * dt;
+      let y = ep.getY(i) + edir * prm[i * 3] * (entry.fx === 'fire' ? 1 : FX_SPEED[entry.fx] ?? 1) * dt;
       if (y > 1.75) y = -1.75;
+      if (y < -1.75) y = 1.75;
       const x = ep.getX(i) + Math.sin(t * 3.2 + prm[i * 3 + 1]) * prm[i * 3 + 2] * dt;
       ep.setXY(i, x > 1.25 ? -1.25 : x < -1.25 ? 1.25 : x, y);
     }
@@ -355,7 +375,7 @@ function CardFxCanvas({ card }: { card: RacingCard }) {
     failListeners.add(onFail);
     const io = new IntersectionObserver(
       (es) => { entry.visible = es[0].isIntersecting; if (entry.visible) kickLoop(); },
-      { rootMargin: '80px' },
+      { rootMargin: '240px' },
     );
     io.observe(canvas);
     if (threeMod && !entry.scene) buildScene(threeMod, entry);
@@ -726,25 +746,31 @@ export function RacingCardsSection() {
         ))}
       </div>
 
-      {gyro.showPrompt && (
-        <div className="rc-gyro-overlay" role="dialog" aria-modal="true" aria-labelledby="rc-gyro-title">
-          <div className="rc-gyro-modal">
-            <p className="rc-gyro-quest">SIDE QUEST · 陀螺儀</p>
-            <h4 id="rc-gyro-title">開啟陀螺儀？</h4>
-            <p className="rc-gyro-desc">
-              傾斜手機就能讓賽馬卡跟著轉、閃膜光澤跟著跑。開啟後系統會再詢問一次授權。
-            </p>
-            <div className="rc-gyro-actions">
-              <button type="button" className="rc-btn rc-btn-on" onClick={() => void gyro.acceptPrompt()}>
-                開啟
-              </button>
-              <button type="button" className="rc-btn" onClick={gyro.declinePrompt}>
-                不用
-              </button>
+      {/* Portal to <body>: the section's entrance animation keeps a
+          transform (fill both), which would make this fixed overlay
+          position against the tall section instead of the viewport,
+          pushing the modal below the fold. */}
+      {gyro.showPrompt &&
+        createPortal(
+          <div className="rc-gyro-overlay" role="dialog" aria-modal="true" aria-labelledby="rc-gyro-title">
+            <div className="rc-gyro-modal">
+              <p className="rc-gyro-quest">SIDE QUEST · 陀螺儀</p>
+              <h4 id="rc-gyro-title">開啟陀螺儀？</h4>
+              <p className="rc-gyro-desc">
+                傾斜手機就能讓賽馬卡跟著轉、閃膜光澤跟著跑。開啟後系統會再詢問一次授權。
+              </p>
+              <div className="rc-gyro-actions">
+                <button type="button" className="rc-btn rc-btn-on" onClick={() => void gyro.acceptPrompt()}>
+                  開啟
+                </button>
+                <button type="button" className="rc-btn" onClick={gyro.declinePrompt}>
+                  不用
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
 
       <div className={`rc-grid${gyro.state === 'on' ? ' rc-gyro-on' : ''}`}>
         {cards.map((c) => (
