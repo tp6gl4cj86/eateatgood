@@ -33,6 +33,7 @@ import {
   OverviewBudgetWidget,
 } from './components/OverviewBudgetWidget';
 import { OverviewFoodMapWidget } from './components/OverviewFoodMapWidget';
+import { SouvenirSection } from './components/SouvenirSection';
 import { TripCountdownBar } from './components/TripCountdownBar';
 import { TripOverviewVisualStrip } from './components/TripOverviewVisualStrip';
 import { TaxiCardModal } from './components/UtilityModals';
@@ -874,7 +875,7 @@ export default function App() {
               {/* Other tools, collapsed so the overview stays focused on itinerary / time / transport / attractions */}
               <details className={`mt-10 md:mt-12 game-card px-5 py-4 sm:px-6 reveal shadow-[0_20px_50px_rgba(0,0,0,0.55)] ${overviewSeen ? "is-visible" : ""}`}>
                 <summary className="cursor-pointer text-[17px] md:text-sm font-medium text-[#F2EEE6] list-none flex items-center justify-between gap-3 min-h-[44px]">
-                  <span>其他工具：天氣、預算、美食、行李、匯率</span>
+                  <span>其他工具：天氣、預算、美食、伴手禮、行李、匯率</span>
                   <span className="text-[#9A9384] text-sm md:text-xs whitespace-nowrap">點開查看</span>
                 </summary>
                 <div className="pt-2 flex flex-wrap gap-3">
@@ -923,6 +924,9 @@ export default function App() {
                 jpyToTwdRate={jpyToTwdRate}
                 onJumpToDay={handleJumpToDay}
               />
+
+              {/* Fukuoka souvenir shopping list */}
+              <SouvenirSection />
               </details>
             </div>
           </section>
