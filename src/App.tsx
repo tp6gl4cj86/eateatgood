@@ -6,6 +6,7 @@ import {
   Copy,
   ExternalLink,
   BedDouble,
+  Gamepad2,
   Luggage,
   MapPin,
   Plane,
@@ -24,6 +25,9 @@ import { StaySection } from './components/StaySection';
 
 const RacingCardsSection = lazy(() =>
   import('./components/RacingCardsSection').then((m) => ({ default: m.RacingCardsSection }))
+);
+const OcardRushGame = lazy(() =>
+  import('./games/ocard-rush/OcardRushGame').then((m) => ({ default: m.OcardRushGame }))
 );
 import { KyushuRailMap } from './components/KyushuRailMap';
 import { LogisticsSection } from './components/LogisticsSection';
@@ -60,6 +64,7 @@ type ActiveTab =
   | { type: 'currency' }
   | { type: 'racing' }
   | { type: 'stay' }
+  | { type: 'ocard-rush' }
   | { type: 'day'; day: number | 'all' };
 
 interface PersistedState {
@@ -121,6 +126,7 @@ function tabFromHash(): ActiveTab {
     case 'currency': return { type: 'currency' };
     case 'racing': return { type: 'racing' };
     case 'stay': return { type: 'stay' };
+    case 'ocard-rush': return { type: 'ocard-rush' };
     case 'day': {
       const d = m[1] === 'all' ? 'all' : Number(m[1]);
       return { type: 'day', day: d === 'all' || (d >= 0 && d <= 6) ? d : 1 };
@@ -391,6 +397,20 @@ export default function App() {
     (item) => state.checkedPacking[item.id]
   ).length;
 
+  if (activeTab.type === 'ocard-rush') {
+    return (
+      <Suspense
+        fallback={
+          <div className="fixed inset-0 bg-[#0B1220] text-[#9A9384] flex items-center justify-center font-mono text-sm">
+            載入 Ocard Rush 像素遊戲中…
+          </div>
+        }
+      >
+        <OcardRushGame onBackToTravel={() => handleOpenTab({ type: 'overview' })} />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#0B1220] text-[#EDE8DD] flex flex-col overflow-x-clip">
       {/* Strict 3-Zone Top Navigation Bar (scrolls naturally on mobile to preserve 15% sticky budget) */}
@@ -488,6 +508,19 @@ export default function App() {
             >
               <BedDouble className="w-[17px] h-[17px] shrink-0" aria-hidden="true" />
               <span>住宿紀錄點</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpenTab({ type: 'ocard-rush' })}
+              aria-current={activeTab.type === 'ocard-rush' ? 'page' : undefined}
+              className={`game-chip inline-flex items-center gap-1.5 px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab.type === 'ocard-rush'
+                  ? 'bg-[#FF7A2F] text-[#1C1917] font-semibold'
+                  : 'bg-[#FF7A2F]/15 text-[#FFA066] hover:bg-[#FF7A2F]/25 hover:text-white'
+              }`}
+            >
+              <Gamepad2 className="w-[17px] h-[17px] shrink-0" aria-hidden="true" />
+              <span>Ocard 遊戲</span>
             </button>
           </nav>
 
@@ -681,6 +714,13 @@ export default function App() {
                       className="hover:text-[#F7D774] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
                     >
                       日圓台幣幣值轉換
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenTab({ type: 'ocard-rush' })}
+                      className="text-[#FFA066] hover:text-[#F7D774] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      🕹️ Ocard Rush Roguelite
                     </button>
                   </div>
                 </div>
@@ -1004,6 +1044,7 @@ export default function App() {
 
         {/* TAB 7: Stay / save point */}
         {activeTab.type === 'stay' && <StaySection onJumpToDay={handleJumpToDay} />}
+
       </main>
 
 

@@ -1,0 +1,90 @@
+{
+  "hero": {
+    "sheet": "./sprites/ocard/hero_sheet.png",
+    "idle": "./sprites/ocard/hero_idle.png",
+    "frameWidth": 67,
+    "frameHeight": 70,
+    "frameCount": 4,
+    "fps": 8,
+    "colors": 24,
+    "softPixels": 0,
+    "pipeline": "agent-sprite-forge finish_frames.py hibit"
+  },
+  "wraith": {
+    "sheet": "./sprites/ocard/wraith_sheet.png",
+    "idle": "./sprites/ocard/wraith_idle.png",
+    "frameWidth": 64,
+    "frameHeight": 59,
+    "frameCount": 4,
+    "fps": 8,
+    "colors": 17,
+    "softPixels": 0,
+    "pipeline": "agent-sprite-forge finish_frames.py hibit"
+  },
+  "slime": {
+    "sheet": "./sprites/ocard/slime_sheet.png",
+    "idle": "./sprites/ocard/slime_idle.png",
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "frameCount": 4,
+    "fps": 8,
+    "colors": 16,
+    "softPixels": 0,
+    "pipeline": "agent-sprite-forge finish_frames.py hibit"
+  },
+  "imp": {
+    "sheet": "./sprites/ocard/imp_sheet.png",
+    "idle": "./sprites/ocard/imp_idle.png",
+    "frameWidth": 55,
+    "frameHeight": 52,
+    "frameCount": 4,
+    "fps": 10,
+    "colors": 19,
+    "softPixels": 0,
+    "pipeline": "agent-sprite-forge finish_frames.py hibit (2x2 real frames)"
+  },
+  "boss": {
+    "sheet": "./sprites/ocard/boss_sheet.png",
+    "idle": "./sprites/ocard/boss_idle.png",
+    "frameWidth": 101,
+    "frameHeight": 101,
+    "frameCount": 4,
+    "fps": 8,
+    "colors": 29,
+    "softPixels": 0,
+    "pipeline": "agent-sprite-forge finish_frames.py hibit"
+  },
+  "hero_run": {
+    "sheet": "./sprites/ocard/hero_run_sheet.png",
+    "idle": "./sprites/ocard/hero_run_idle.png",
+    "frameWidth": 69,
+    "frameHeight": 67,
+    "frameCount": 4,
+    "fps": 10,
+    "colors": 25,
+    "softPixels": 0,
+    "pipeline": "agent-sprite-forge finish_frames.py hibit (2x2 real frames)"
+  },
+  "queue_golem": {
+    "sheet": "./sprites/ocard/queue_golem_sheet.png",
+    "idle": "./sprites/ocard/queue_golem_idle.png",
+    "frameWidth": 73,
+    "frameHeight": 76,
+    "frameCount": 4,
+    "fps": 10,
+    "colors": 22,
+    "softPixels": 0,
+    "pipeline": "agent-sprite-forge finish_frames.py hibit (2x2 real frames)"
+  },
+  "fx_death_poof": {
+    "sheet": "./sprites/ocard/fx_death_poof_sheet.png",
+    "idle": "./sprites/ocard/fx_death_poof_idle.png",
+    "frameWidth": 64,
+    "frameHeight": 62,
+    "frameCount": 4,
+    "fps": 10,
+    "colors": 4,
+    "softPixels": 0,
+    "pipeline": "agent-sprite-forge finish_frames.py hibit (2x2 real frames)"
+  }
+}
